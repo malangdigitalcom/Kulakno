@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-primer-900: #0B2D4D;
+  --color-primer-700: #103E68;
+  --color-primer-100: #E3ECF5;
+
+  --color-perunggu-600: #9B7855;
+  --color-perunggu-800: #7A5A3A;
+  --color-perunggu-100: #F6EEE4;
+
+  --color-kertas: #F4F7FA;
+  --color-putih: #FFFFFF;
+  --color-garis: #CBD5E1;
+  --color-jejak: #E2E8F0;
+  --color-teks: #1E293B;
+  --color-teks-redup: #475569;
+
+  --color-sukses-700: #1F7A4D;
+  --color-sukses-100: #E4F4EC;
+  --color-waspada-700: #8A5A00;
+  --color-waspada-100: #FFF4D6;
+  --color-bahaya-700: #B42318;
+  --color-bahaya-100: #FDECEA;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-kertas);
+    color: var(--color-teks);
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
