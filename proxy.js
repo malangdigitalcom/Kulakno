@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
+import { bacaKonfigurasiSupabase } from './lib/supabase/publik';
 
 export async function proxy(request) {
   let response = NextResponse.next({
@@ -8,10 +9,17 @@ export async function proxy(request) {
     },
   });
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const { url, key } = bacaKonfigurasiSupabase();
+  const { pathname } = request.nextUrl;
+  const isLoginRoute = pathname === '/admin/login';
 
   if (!url || !key) {
+    if (pathname.startsWith('/admin') && !isLoginRoute) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/admin/login';
+      loginUrl.searchParams.set('pesan', 'belum_siap');
+      return NextResponse.redirect(loginUrl);
+    }
     return response;
   }
 
@@ -37,9 +45,6 @@ export async function proxy(request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const { pathname } = request.nextUrl;
-  const isLoginRoute = pathname === '/admin/login';
 
   if (!user && pathname.startsWith('/admin') && !isLoginRoute) {
     const loginUrl = request.nextUrl.clone();

@@ -14,7 +14,9 @@ export default async function AdminLoginPage({ searchParams }) {
   const pesanNotice =
     sp.pesan === 'sesi_berakhir'
       ? 'Sesi Anda berakhir. Silakan masuk lagi.'
-      : null;
+      : sp.pesan === 'belum_siap'
+        ? 'Layanan masuk admin belum aktif karena variabel lingkungan Supabase belum diisi.'
+        : null;
 
   try {
     const supabase = await klienAdmin();

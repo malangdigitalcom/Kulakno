@@ -3,22 +3,18 @@
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { wajibAdminAction } from '../../../../lib/auth';
-import { validasiFoto, validasiProduk } from '../../../../lib/validasi';
+import {
+  deteksiTipeFotoDariBytes,
+  ekstrakPathFotoStorage,
+  validasiFoto,
+  validasiProduk,
+} from '../../../../lib/validasi';
 import { buatDeskripsiAI } from '../../../../lib/ai';
-
-function extractStoragePath(fotoUrl) {
-  if (!fotoUrl || typeof fotoUrl !== 'string') return null;
-  const marker = '/storage/v1/object/public/produk-foto/';
-  const idx = fotoUrl.indexOf(marker);
-  if (idx === -1) return null;
-  const rawPath = fotoUrl.slice(idx + marker.length).split('?')[0];
-  return rawPath ? decodeURIComponent(rawPath) : null;
-}
 
 export async function unggahFotoProdukAction(formData) {
   const auth = await wajibAdminAction();
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error };
+    return { ok: false, status: auth.status, error: auth.error };
   }
 
   const file = formData.get('foto');
@@ -27,19 +23,22 @@ export async function unggahFotoProdukAction(formData) {
     return { ok: false, status: 400, error: fotoErr };
   }
 
-  const extMap = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-  };
-  const ext = extMap[file.type] || 'jpg';
-  const filePath = `${Date.now()}-${randomUUID()}.${ext}`;
-
   const buffer = Buffer.from(await file.arrayBuffer());
+  const detected = deteksiTipeFotoDariBytes(buffer);
+  if (!detected) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Isi berkas foto tidak valid atau bukan gambar JPEG, PNG, atau WebP asli.',
+    };
+  }
+
+  const filePath = `${Date.now()}-${randomUUID()}.${detected.ext}`;
+
   const { error: uploadErr } = await auth.supabase.storage
     .from('produk-foto')
     .upload(filePath, buffer, {
-      contentType: file.type,
+      contentType: detected.mime,
       upsert: false,
     });
 
@@ -58,7 +57,7 @@ export async function unggahFotoProdukAction(formData) {
 export async function simpanProdukAction({ id, payload }) {
   const auth = await wajibAdminAction();
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error };
+    return { ok: false, status: auth.status, error: auth.error };
   }
 
   const check = validasiProduk(payload);
@@ -108,7 +107,7 @@ export async function simpanProdukAction({ id, payload }) {
     }
 
     if (existing.foto_url && existing.foto_url !== data.foto_url) {
-      const oldPath = extractStoragePath(existing.foto_url);
+      const oldPath = ekstrakPathFotoStorage(existing.foto_url);
       if (oldPath) {
         await auth.supabase.storage.from('produk-foto').remove([oldPath]);
       }
@@ -149,7 +148,7 @@ export async function simpanProdukAction({ id, payload }) {
 export async function buatDeskripsiAIAction({ nama_produk, kategori, satuan_porsi }) {
   const auth = await wajibAdminAction();
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error };
+    return { ok: false, status: auth.status, error: auth.error };
   }
 
   // Strictly pick ONLY nama, kategori, satuan — NEVER pass catatan_supplier

@@ -4,15 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { wajibAdminAction } from '../../../lib/auth';
 import { klienAdmin } from '../../../lib/supabase/admin';
-
-function extractStoragePath(fotoUrl) {
-  if (!fotoUrl || typeof fotoUrl !== 'string') return null;
-  const marker = '/storage/v1/object/public/produk-foto/';
-  const idx = fotoUrl.indexOf(marker);
-  if (idx === -1) return null;
-  const rawPath = fotoUrl.slice(idx + marker.length).split('?')[0];
-  return rawPath ? decodeURIComponent(rawPath) : null;
-}
+import { ekstrakPathFotoStorage } from '../../../lib/validasi';
 
 export async function logoutAction() {
   try {
@@ -27,7 +19,7 @@ export async function logoutAction() {
 export async function ubahKuotaAction({ produkId, kuotaTerisi, delta }) {
   const auth = await wajibAdminAction();
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error };
+    return { ok: false, status: auth.status, error: auth.error };
   }
 
   const numId = Number(produkId);
@@ -87,7 +79,7 @@ export async function ubahKuotaAction({ produkId, kuotaTerisi, delta }) {
 export async function bukaTutupPoAction(produkId, poDibuka) {
   const auth = await wajibAdminAction();
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error };
+    return { ok: false, status: auth.status, error: auth.error };
   }
 
   const numId = Number(produkId);
@@ -116,7 +108,7 @@ export async function bukaTutupPoAction(produkId, poDibuka) {
 export async function ubahStatusAktifAction(produkId, statusAktif) {
   const auth = await wajibAdminAction();
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error };
+    return { ok: false, status: auth.status, error: auth.error };
   }
 
   const numId = Number(produkId);
@@ -145,7 +137,7 @@ export async function ubahStatusAktifAction(produkId, statusAktif) {
 export async function hapusProdukAction(produkId) {
   const auth = await wajibAdminAction();
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error };
+    return { ok: false, status: auth.status, error: auth.error };
   }
 
   const numId = Number(produkId);
@@ -173,7 +165,7 @@ export async function hapusProdukAction(produkId) {
     return { ok: false, status: 500, error: 'Gagal menghapus produk.' };
   }
 
-  const oldPath = extractStoragePath(existing.foto_url);
+  const oldPath = ekstrakPathFotoStorage(existing.foto_url);
   if (oldPath) {
     await auth.supabase.storage.from('produk-foto').remove([oldPath]);
   }

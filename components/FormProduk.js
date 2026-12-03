@@ -63,6 +63,10 @@ export function FormProduk({ initialData, isEdit = false, productId = null }) {
           router.push('/admin/login?pesan=sesi_berakhir');
           return;
         }
+        if (res.status === 403) {
+          router.push('/admin/password');
+          return;
+        }
         setFotoError(res.error || 'Gagal mengunggah foto.');
         return;
       }
@@ -97,6 +101,10 @@ export function FormProduk({ initialData, isEdit = false, productId = null }) {
       if (!res.ok) {
         if (res.status === 401) {
           router.push('/admin/login?pesan=sesi_berakhir');
+          return;
+        }
+        if (res.status === 403) {
+          router.push('/admin/password');
           return;
         }
         setAiNotice({
@@ -144,6 +152,10 @@ export function FormProduk({ initialData, isEdit = false, productId = null }) {
       if (!res.ok) {
         if (res.status === 401) {
           router.push('/admin/login?pesan=sesi_berakhir');
+          return;
+        }
+        if (res.status === 403) {
+          router.push('/admin/password');
           return;
         }
         if (res.errors) setErrors(res.errors);
