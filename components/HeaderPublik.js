@@ -26,25 +26,25 @@ export function HeaderPublik() {
             href="/#katalog-patungan"
             className="whitespace-nowrap shrink-0 hover:text-primer-700 hover:underline underline-offset-4 transition-colors"
           >
-            Katalog Paket
+            Daftar Bahan
           </a>
           <a
             href="/#cara-pesan"
             className="whitespace-nowrap shrink-0 hover:text-primer-700 hover:underline underline-offset-4 transition-colors"
           >
-            Cara Pesan
+            Cara Beli
           </a>
           <a
             href="/#perbandingan"
             className="whitespace-nowrap shrink-0 hover:text-primer-700 hover:underline underline-offset-4 transition-colors"
           >
-            Simulasi Hemat
+            Hitung Hemat
           </a>
           <a
             href="/#faq"
             className="whitespace-nowrap shrink-0 hover:text-primer-700 hover:underline underline-offset-4 transition-colors"
           >
-            Pertanyaan
+            Tanya Jawab
           </a>
         </nav>
 
@@ -55,7 +55,7 @@ export function HeaderPublik() {
               href="#katalog-patungan"
               className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-[10px] bg-primer-700 hover:bg-primer-900 text-putih text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
             >
-              Ambil Kuota
+              Cek Kuota
             </a>
           ) : (
             <Link

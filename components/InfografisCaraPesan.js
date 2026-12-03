@@ -3,34 +3,34 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 const STEPS = [
   {
     number: '01',
-    title: 'Pilih Paket & Cek Kuota',
+    title: 'Pilih Bahan & Cek Sisa',
     description:
-      'Buka katalog dan pilih bahan baku yang usaha Anda butuhkan. Pantau bar kuota untuk melihat sisa porsi dan batas tanggal PO.',
-    highlight: 'Mulai dari 1 porsi',
+      'Pilih bahan baku yang Anda butuh di katalog dan lihat sisa kuota yang masih ada.',
+    highlight: 'Mulai 1 porsi',
     illustration: 'paket',
   },
   {
     number: '02',
-    title: 'Hitung Total & Selisih Hemat',
+    title: 'Hitung Total & Hematnya',
     description:
-      'Atur jumlah porsi di halaman produk. Sistem langsung menghitung total belanja grosir sekaligus nominal penghematan dibanding harga eceran.',
-    highlight: 'Harga transparan',
+      'Atur jumlah porsi. Total harga grosir dan selisih hematnya langsung muncul otomatis.',
+    highlight: 'Harga jelas',
     illustration: 'kalkulator',
   },
   {
     number: '03',
-    title: 'Kirim Pesanan ke WhatsApp',
+    title: 'Kirim ke WhatsApp',
     description:
-      'Ketuk tombol Pesan via WhatsApp. Kode produk, satuan, jumlah porsi, dan estimasi tagihan langsung terisi rapi siap kirim.',
-    highlight: 'Tanpa daftar akun',
+      'Ketuk Pesan via WhatsApp. Nama produk, jumlah porsi, dan total harga sudah terisi otomatis.',
+    highlight: 'Tanpa daftar',
     illustration: 'whatsapp',
   },
   {
     number: '04',
-    title: 'Konfirmasi & Terima Barang',
+    title: 'Bayar & Ambil Barang',
     description:
-      'Setelah pembayaran terverifikasi dan kuota batch terpenuhi, barang langsung disiapkan untuk diambil atau dikirim ke lokasi usaha Anda.',
-    highlight: 'Stok segar terjaga',
+      'Setelah bayar dan kuota penuh, barang disiapkan untuk diambil atau dikirim ke usaha Anda.',
+    highlight: 'Stok segar',
     illustration: 'kirim',
   },
 ];
@@ -103,14 +103,14 @@ export function InfografisCaraPesan() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-bold text-perunggu-800">
-              Alur Pemesanan 4 Langkah
+              Cara Pesan (4 Langkah)
             </p>
             <h2 className="text-[24px] md:text-[30px] leading-tight font-extrabold text-primer-900 text-balance">
-              Dari pilih paket hingga bahan baku tiba di dapur Anda
+              Beli bahan baku harga grosir, gampang dan cepat
             </h2>
           </div>
           <p className="text-sm text-teks-redup max-w-md leading-relaxed">
-            Tanpa registrasi rumit atau biaya langganan. Cukup ikuti empat langkah ringkas di bawah ini setiap kali stok menipis.
+            Tidak perlu bikin akun. Pilih bahan, hitung porsi, lalu kirim pesanan lewat WhatsApp.
           </p>
         </div>
 
@@ -168,17 +168,17 @@ export function InfografisCaraPesan() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-[12px] bg-primer-100/70 border border-primer-700/15 px-5 py-4">
           <div className="space-y-0.5">
             <p className="text-sm font-extrabold text-primer-900">
-              Punya kebutuhan rutin tiap minggu untuk kedai atau katering?
+              Butuh stok rutin tiap minggu untuk kedai atau katering?
             </p>
             <p className="text-sm text-teks-redup">
-              Pilih paket yang sedang dibuka sekarang dan kunci harga grosir sebelum kuota penuh.
+              Pilih bahan yang sedang dibuka dan amankan harga grosirnya sebelum kuota habis.
             </p>
           </div>
           <a
             href="#katalog-patungan"
             className="min-h-[44px] px-5 rounded-[10px] bg-primer-700 hover:bg-primer-900 text-putih text-sm font-bold inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-colors"
           >
-            Pilih Paket Sekarang
+            Pilih Bahan Baku
           </a>
         </div>
       </div>

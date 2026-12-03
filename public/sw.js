@@ -37,12 +37,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API responses (prices, quotas, or admin data must stay live)
-  if (url.pathname.startsWith('/api/')) {
+  // Jangan pernah cache rute admin, api, atau respons RSC Next.js yang berisi harga/kuota
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/admin') ||
+    url.searchParams.has('_rsc')
+  ) {
     return;
   }
 
-  // Navigation requests: network-first, fallback to /offline shell or cached offline response
+  // Navigasi: jaringan lebih dulu, jatuh ke /offline saat koneksi putus
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(async () => {
@@ -57,7 +61,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static icon / manifest assets only
+  // Hanya cache aset statis PWA
   if (
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/icon.svg' ||
