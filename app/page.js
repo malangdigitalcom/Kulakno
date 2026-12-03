@@ -9,7 +9,8 @@ import { PencarianFilter } from '../components/PencarianFilter';
 import { KartuProduk } from '../components/KartuProduk';
 import { Paginasi } from '../components/Paginasi';
 import { FaqInteraktif } from '../components/FaqInteraktif';
-import { KOLOM_PUBLIK, klienPublik } from '../lib/supabase/publik';
+import { KOLOM_PUBLIK, isSupabaseTerkonfigurasi, klienPublik } from '../lib/supabase/publik';
+import { DATA_CONTOH } from '../lib/data-contoh';
 import { formatRupiah, hariIni, statusPo } from '../lib/hitung';
 
 export const dynamic = 'force-dynamic';
@@ -26,24 +27,29 @@ export default async function KatalogPage({ searchParams }) {
 
   let allProducts = [];
   let loadError = false;
+  const memakaiDataContoh = !isSupabaseTerkonfigurasi();
 
-  try {
-    const supabase = klienPublik();
-    const { data, error } = await supabase
-      .from('produk')
-      .select(KOLOM_PUBLIK)
-      .eq('status_aktif', true)
-      .order('created_at', { ascending: false });
+  if (memakaiDataContoh) {
+    allProducts = DATA_CONTOH;
+  } else {
+    try {
+      const supabase = klienPublik();
+      const { data, error } = await supabase
+        .from('produk')
+        .select(KOLOM_PUBLIK)
+        .eq('status_aktif', true)
+        .order('created_at', { ascending: false });
 
-    if (error) {
-      console.error('Gagal mengambil produk publik:', error.message);
+      if (error) {
+        console.warn('Gagal mengambil produk publik:', error.message);
+        loadError = true;
+      } else {
+        allProducts = Array.isArray(data) ? data : [];
+      }
+    } catch (err) {
+      console.warn('Kesalahan klien publik:', err?.message || err);
       loadError = true;
-    } else {
-      allProducts = Array.isArray(data) ? data : [];
     }
-  } catch (err) {
-    console.error('Kesalahan klien publik:', err?.message || err);
-    loadError = true;
   }
 
   const today = hariIni();
@@ -148,7 +154,9 @@ export default async function KatalogPage({ searchParams }) {
     <div className="min-h-screen flex flex-col bg-kertas">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
       />
       <HeaderPublik />
 
@@ -257,6 +265,12 @@ export default async function KatalogPage({ searchParams }) {
               Klik produk untuk hitung jumlah porsi dan pesan lewat WhatsApp.
             </p>
           </div>
+
+          {memakaiDataContoh && (
+            <div className="rounded-[10px] bg-primer-100/70 border border-primer-700/20 px-4 py-2.5 text-xs text-primer-900">
+              Mode pratinjau lokal (data contoh). Untuk menampilkan data Supabase Anda di lokal, salin <code className="font-bold">.env.example</code> menjadi <code className="font-bold">.env.local</code> lalu isi <code className="font-bold">SUPABASE_URL</code> dan <code className="font-bold">SUPABASE_PUBLISHABLE_KEY</code>, kemudian restart server.
+            </div>
+          )}
 
           <Suspense
             fallback={

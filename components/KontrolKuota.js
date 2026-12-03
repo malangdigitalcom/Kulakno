@@ -40,6 +40,10 @@ export function KontrolKuota({ produkId, kuotaTerisi, kuotaTarget, onUpdated }) 
           router.push('/admin/login?pesan=sesi_berakhir');
           return;
         }
+        if (res.status === 403) {
+          router.push('/admin/password');
+          return;
+        }
         setPesan({
           tipe: 'err',
           teks: res.error || 'Gagal memperbarui kuota.',

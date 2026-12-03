@@ -9,8 +9,22 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+function parseMetadataBase() {
+  const raw = (process.env.APP_URL || '').trim();
+  if (!raw) return undefined;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export const metadata = {
-  metadataBase: process.env.APP_URL ? new URL(process.env.APP_URL) : undefined,
+  metadataBase: parseMetadataBase(),
   title: 'Kulakno — Beli Bahan Baku Grosir Bareng UMKM Malang',
   description:
     'Ingin modal usaha lebih murah? Beli bahan baku kafe, warkop, dan katering bareng di Malang Raya. Harga grosir mulai 1 porsi, pesan via WhatsApp.',

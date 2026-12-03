@@ -39,6 +39,7 @@ export function TabelProdukAdmin({ initialItems }) {
     const res = await bukaTutupPoAction(produk.id, nextVal);
     if (!res.ok) {
       if (res.status === 401) router.push('/admin/login?pesan=sesi_berakhir');
+      if (res.status === 403) router.push('/admin/password');
       return;
     }
     setItems((prev) =>
@@ -52,6 +53,7 @@ export function TabelProdukAdmin({ initialItems }) {
     const res = await ubahStatusAktifAction(produk.id, nextVal);
     if (!res.ok) {
       if (res.status === 401) router.push('/admin/login?pesan=sesi_berakhir');
+      if (res.status === 403) router.push('/admin/password');
       return;
     }
     setItems((prev) =>
@@ -67,6 +69,7 @@ export function TabelProdukAdmin({ initialItems }) {
       const res = await hapusProdukAction(deleteTarget.id);
       if (!res.ok) {
         if (res.status === 401) router.push('/admin/login?pesan=sesi_berakhir');
+        if (res.status === 403) router.push('/admin/password');
         return;
       }
       setItems((prev) => prev.filter((p) => p.id !== deleteTarget.id));

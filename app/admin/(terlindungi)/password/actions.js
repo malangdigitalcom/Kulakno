@@ -5,9 +5,9 @@ import { wajibAdminAction } from '../../../../lib/auth';
 import { validasiPasswordBaru } from '../../../../lib/validasi';
 
 export async function gantiPasswordAction(_prevState, formData) {
-  const auth = await wajibAdminAction();
+  const auth = await wajibAdminAction({ izinkanPasswordSementara: true });
   if (!auth.ok) {
-    return { ok: false, status: 401, error: auth.error, success: null };
+    return { ok: false, status: auth.status, error: auth.error, success: null };
   }
 
   const oldPassword = String(formData.get('oldPassword') || '');
@@ -19,6 +19,15 @@ export async function gantiPasswordAction(_prevState, formData) {
       ok: false,
       status: 400,
       error: 'Masukkan password lama terlebih dahulu.',
+      success: null,
+    };
+  }
+
+  if (newPassword === oldPassword) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Password baru tidak boleh sama dengan password lama.',
       success: null,
     };
   }

@@ -6,7 +6,8 @@ import { FotoProduk } from '../../../components/FotoProduk';
 import { StatusPoBadge } from '../../../components/StatusPoBadge';
 import { BarKuota } from '../../../components/BarKuota';
 import { KalkulatorPesan } from '../../../components/KalkulatorPesan';
-import { KOLOM_PUBLIK, klienPublik } from '../../../lib/supabase/publik';
+import { KOLOM_PUBLIK, isSupabaseTerkonfigurasi, klienPublik } from '../../../lib/supabase/publik';
+import { DATA_CONTOH } from '../../../lib/data-contoh';
 import { getNomorWaAdmin, isWaAdminTerkonfirmasi } from '../../../lib/toko';
 import {
   formatRupiah,
@@ -24,6 +25,17 @@ export async function generateMetadata({ params }) {
     return { title: 'Produk Tidak Ditemukan — Kulakno' };
   }
 
+  if (!isSupabaseTerkonfigurasi()) {
+    const contoh = DATA_CONTOH.find((item) => item.id === numId && item.status_aktif);
+    if (!contoh) {
+      return { title: 'Produk Tidak Ditemukan — Kulakno' };
+    }
+    return {
+      title: `${contoh.nama_produk} — Kulakno`,
+      description: `Beli bareng ${contoh.nama_produk} (${contoh.satuan_porsi}) harga grosir di Kulakno Malang Raya.`,
+    };
+  }
+
   try {
     const supabase = klienPublik();
     const { data } = await supabase
@@ -39,7 +51,7 @@ export async function generateMetadata({ params }) {
 
     return {
       title: `${data.nama_produk} — Kulakno`,
-      description: `Ikut patungan ${data.nama_produk} (${data.satuan_porsi}) di Kulakno Malang Raya.`,
+      description: `Beli bareng ${data.nama_produk} (${data.satuan_porsi}) harga grosir di Kulakno Malang Raya.`,
     };
   } catch {
     return { title: 'Detail Paket — Kulakno' };
@@ -56,25 +68,29 @@ export default async function DetailProdukPage({ params, searchParams }) {
   }
 
   let produk = null;
-  try {
-    const supabase = klienPublik();
-    const { data, error } = await supabase
-      .from('produk')
-      .select(KOLOM_PUBLIK)
-      .eq('id', numId)
-      .eq('status_aktif', true)
-      .maybeSingle();
+  if (!isSupabaseTerkonfigurasi()) {
+    produk = DATA_CONTOH.find((item) => item.id === numId && item.status_aktif) || null;
+  } else {
+    try {
+      const supabase = klienPublik();
+      const { data, error } = await supabase
+        .from('produk')
+        .select(KOLOM_PUBLIK)
+        .eq('id', numId)
+        .eq('status_aktif', true)
+        .maybeSingle();
 
-    if (error) {
-      console.error('Gagal memuat detail produk:', error.message);
-      throw new Error('Gagal memuat detail produk');
-    }
-    produk = data;
-  } catch (err) {
-    if (!produk && err?.message !== 'Gagal memuat detail produk') {
+      if (error) {
+        console.warn('Gagal memuat detail produk:', error.message);
+        throw new Error('Gagal memuat detail produk');
+      }
+      produk = data;
+    } catch (err) {
+      if (!produk && err?.message !== 'Gagal memuat detail produk') {
+        throw err;
+      }
       throw err;
     }
-    throw err;
   }
 
   if (!produk) {
