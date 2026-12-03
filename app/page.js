@@ -107,8 +107,49 @@ export default async function KatalogPage({ searchParams }) {
   if (safePage > 1) backQueryParams.set('page', String(safePage));
   const queryBack = backQueryParams.toString();
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: 'Kulakno',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'All',
+        inLanguage: 'id',
+        areaServed: 'Malang Raya',
+        description:
+          'Ingin modal usaha lebih murah? Beli bahan baku kafe, warkop, dan katering bareng di Malang Raya dengan harga grosir mulai 1 porsi.',
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Bisa beli cuma 1 porsi saja?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Bisa. Anda bisa pesan mulai dari 1 porsi sesuai kebutuhan usaha, selama sisa kuota masih ada.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Harus bikin akun atau login dulu?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Tidak perlu. Anda bisa langsung cek harga, hitung totalnya, dan pesan lewat WhatsApp.',
+            },
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-kertas">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <HeaderPublik />
 
       <main className="flex-1">
@@ -118,15 +159,15 @@ export default async function KatalogPage({ searchParams }) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               <div className="lg:col-span-7 flex flex-col justify-center space-y-5">
                 <p className="text-sm font-bold text-perunggu-800">
-                  Patungan Bahan Baku UMKM · Malang Raya
+                  Beli Bareng Bahan Baku UMKM · Malang Raya
                 </p>
 
                 <h1 className="text-[28px] sm:text-[36px] lg:text-[44px] leading-[1.12] tracking-tight font-extrabold text-primer-900 text-balance max-w-2xl">
-                  Potong biaya modal bahan baku ke harga grosir, tanpa harus beli sekarton besar
+                  Ingin modal usaha lebih murah? Ayo beli bahan baku bareng-bareng!
                 </h1>
 
                 <p className="text-base md:text-[17px] text-teks-redup leading-relaxed max-w-xl">
-                  Kafe, warkop, restoran, dan katering di Malang Raya patungan memenuhi satu kuota grosir untuk cup, biji kopi, susu, gula aren, hingga minyak goreng. Ambil sesuai kebutuhan harian, tetap nikmati margin lebih sehat.
+                  Cocok untuk kafe, warkop, warung makan, dan katering di Malang Raya. Beli cup, biji kopi, susu, gula aren, sampai minyak goreng pakai harga grosir—ambil mulai 1 porsi saja tanpa harus stok sekarton.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -134,7 +175,7 @@ export default async function KatalogPage({ searchParams }) {
                     href="#katalog-patungan"
                     className="min-h-[48px] px-6 rounded-[10px] bg-primer-700 hover:bg-primer-900 text-putih text-base font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
                   >
-                    <span>Ambil Kuota Sekarang</span>
+                    <span>Lihat Bahan Baku</span>
                     <ArrowDown className="w-4 h-4" aria-hidden="true" />
                   </a>
 
@@ -142,7 +183,7 @@ export default async function KatalogPage({ searchParams }) {
                     href="#cara-pesan"
                     className="min-h-[48px] px-4 rounded-[10px] border border-primer-700 bg-putih hover:bg-primer-100 text-primer-700 text-base font-bold inline-flex items-center justify-center whitespace-nowrap transition-colors"
                   >
-                    Lihat Alur Pesan
+                    Cara Beli
                   </a>
                 </div>
               </div>
@@ -151,7 +192,7 @@ export default async function KatalogPage({ searchParams }) {
                 <div className="relative h-full min-h-[240px] rounded-[12px] border border-garis overflow-hidden bg-primer-100">
                   <Image
                     src="/images/hero-kulakno.jpg"
-                    alt="Persiapan bahan baku kafe dan usaha kuliner UMKM di Malang"
+                    alt="Bahan baku kafe dan usaha kuliner UMKM Malang Raya harga grosir"
                     fill
                     sizes="(max-width: 1024px) 100vw, 42vw"
                     priority
@@ -166,9 +207,9 @@ export default async function KatalogPage({ searchParams }) {
                 <p className="text-2xl font-extrabold text-perunggu-800 tabular-nums">
                   Hemat ~{avgDiscountPercent}%
                 </p>
-                <p className="text-sm font-bold text-teks">Lebih murah dari belanja eceran</p>
+                <p className="text-sm font-bold text-teks">Lebih murah dari harga eceran</p>
                 <p className="text-xs text-teks-redup">
-                  Selisih langsung terlihat di kalkulator sebelum Anda memesan.
+                  Langsung ketahuan selisih hematnya sebelum Anda pesan.
                 </p>
               </div>
 
@@ -176,9 +217,9 @@ export default async function KatalogPage({ searchParams }) {
                 <p className="text-2xl font-extrabold text-primer-700 tabular-nums">
                   {loadError ? '—' : `${openPackagesCount} Paket Dibuka`}
                 </p>
-                <p className="text-sm font-bold text-teks">Kuota batch minggu berjalan</p>
+                <p className="text-sm font-bold text-teks">Stok patungan minggu ini</p>
                 <p className="text-xs text-teks-redup">
-                  Pantau sisa slot terisi dan tanggal tutup PO secara transparan.
+                  Sisa kuota dan tanggal tutupnya bisa dicek langsung.
                 </p>
               </div>
 
@@ -186,9 +227,9 @@ export default async function KatalogPage({ searchParams }) {
                 <p className="text-2xl font-extrabold text-primer-700 tabular-nums">
                   Mulai 1 Porsi
                 </p>
-                <p className="text-sm font-bold text-teks">Modal kerja tidak mengendap</p>
+                <p className="text-sm font-bold text-teks">Modal tetap ringan</p>
                 <p className="text-xs text-teks-redup">
-                  Ambil stok secukupnya untuk operasional harian tanpa menumpuk gudang.
+                  Beli secukupnya untuk jualan, tidak perlu nyetok banyak.
                 </p>
               </div>
             </div>
@@ -206,14 +247,14 @@ export default async function KatalogPage({ searchParams }) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1.5">
               <p className="text-xs font-bold text-perunggu-800">
-                Katalog Batch Berjalan
+                Daftar Bahan Baku Minggu Ini
               </p>
               <h2 className="text-[24px] md:text-[30px] leading-tight font-extrabold text-primer-900">
-                Pilih Paket Bahan Baku yang Sedang Dibuka
+                Pilih Bahan Baku yang Sedang Dibuka
               </h2>
             </div>
             <p className="text-sm text-teks-redup">
-              Ketuk kartu produk untuk simulasi porsi dan pesan lewat WhatsApp.
+              Klik produk untuk hitung jumlah porsi dan pesan lewat WhatsApp.
             </p>
           </div>
 
@@ -302,28 +343,28 @@ export default async function KatalogPage({ searchParams }) {
               <div className="lg:col-span-5 bg-primer-900 text-putih rounded-[12px] p-6 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
                   <p className="text-xs font-bold text-perunggu-100">
-                    Keuntungan Bagi Pemilik Usaha
+                    Untungnya Beli Bareng
                   </p>
                   <h2 className="text-2xl font-extrabold leading-snug">
-                    Uang modal tetap berputar, HPP minuman &amp; makanan turun
+                    Modal belanja lebih irit, untung jualan lebih besar
                   </h2>
                   <p className="text-sm text-primer-100 leading-relaxed">
-                    Jangan biarkan kas usaha habis hanya untuk mengejar minimal order pabrik. Lewat Kulakno, kuota grosir dibagi rata antar pelaku UMKM Malang Raya.
+                    Tidak perlu keluar modal besar hanya untuk beli satu dus pabrik. Di Kulakno, kuota grosir dibagi bareng sesama pemilik usaha di Malang Raya.
                   </p>
                 </div>
 
                 <ul className="space-y-2.5 text-sm text-primer-100 border-t border-primer-700 pt-4">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-perunggu-100" aria-hidden="true" />
-                    <span>Tidak perlu sewa gudang tambahan untuk menyimpan puluhan dus.</span>
+                    <span>Tidak butuh gudang besar untuk simpan stok berlebih.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-perunggu-100" aria-hidden="true" />
-                    <span>Bisa dicoba 1 porsi dulu sebelum menambah porsi di batch berikutnya.</span>
+                    <span>Bisa beli mulai 1 porsi saja sesuai kebutuhan harian.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-perunggu-100" aria-hidden="true" />
-                    <span>Semua perhitungan total dan estimasi hemat terbuka sebelum pesan.</span>
+                    <span>Harga dan selisih hematnya jelas terlihat sebelum pesan.</span>
                   </li>
                 </ul>
               </div>
@@ -331,13 +372,13 @@ export default async function KatalogPage({ searchParams }) {
               <div className="lg:col-span-7 space-y-4 flex flex-col justify-center">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-perunggu-800">
-                    Simulasi Penghematan Biaya Belanja
+                    Contoh Perhitungan Hemat
                   </p>
                   <h3 className="text-[22px] font-extrabold text-primer-900">
-                    Selisih belanja eceran vs patungan 5 porsi
+                    Perbandingan harga biasa vs beli bareng (5 porsi)
                   </h3>
                   <p className="text-sm text-teks-redup">
-                    Dihitung langsung dari harga paket yang sedang tayang di katalog saat ini.
+                    Dihitung langsung dari harga produk yang sedang dibuka sekarang.
                   </p>
                 </div>
 
@@ -400,9 +441,9 @@ export default async function KatalogPage({ searchParams }) {
           className="max-w-[1120px] mx-auto px-4 md:px-6 py-10 md:py-14 space-y-5 scroll-mt-20"
         >
           <div className="space-y-1.5 max-w-2xl">
-            <p className="text-xs font-bold text-perunggu-800">Informasi Praktis</p>
+            <p className="text-xs font-bold text-perunggu-800">Tanya Jawab</p>
             <h2 className="text-[22px] md:text-[28px] leading-tight font-extrabold text-primer-900">
-              Pertanyaan yang sering ditanyakan pemilik usaha
+              Pertanyaan yang sering ditanyakan
             </h2>
           </div>
 
@@ -414,17 +455,17 @@ export default async function KatalogPage({ searchParams }) {
           <div className="bg-primer-700 text-putih rounded-[12px] p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-1.5 max-w-xl">
               <h2 className="text-xl md:text-2xl font-extrabold leading-snug">
-                Amankan kuota bahan baku harga grosir sebelum batch minggu ini penuh
+                Yuk, beli bahan baku harga grosir sebelum kuotanya penuh!
               </h2>
               <p className="text-sm text-primer-100 leading-relaxed">
-                Cek sisa porsi yang masih tersedia dan kirim pesanan langsung lewat WhatsApp dalam hitungan detik.
+                Cek sisa porsi yang masih tersedia dan kirim pesanan lewat WhatsApp sekarang.
               </p>
             </div>
             <a
               href="#katalog-patungan"
               className="min-h-[48px] px-6 rounded-[10px] bg-putih text-primer-900 hover:bg-primer-100 text-sm font-extrabold inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-colors"
             >
-              Ambil Kuota Sekarang
+              Lihat Bahan Baku
             </a>
           </div>
         </section>

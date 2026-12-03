@@ -1,6 +1,6 @@
 # Kulakno — Next.js 16 + Supabase + Vercel
 
-Aplikasi katalog patungan bahan baku UMKM Malang Raya dengan Next.js 16 (App Router, JavaScript), Tailwind CSS 4, Supabase (Postgres + Auth + Storage), dan Vercel.
+Aplikasi katalog beli bahan baku grosir bareng UMKM Malang Raya dengan Next.js 16 (App Router, JavaScript), Tailwind CSS 4, Supabase (Postgres + Auth + Storage), dan Vercel.
 
 ## 1. Persiapan Supabase
 
@@ -19,7 +19,6 @@ Aplikasi katalog patungan bahan baku UMKM Malang Raya dengan Next.js 16 (App Rou
 ## 2. Jalankan di Lokal
 
 ```bash
-cd nextjs-vercel-supabase
 npm install
 cp .env.example .env.local
 ```
@@ -43,7 +42,7 @@ Buka `http://localhost:3000`. Halaman admin diakses langsung lewat `/admin/login
 
 ## 3. Deploy ke Vercel
 
-1. Push folder `nextjs-vercel-supabase` ke repositori GitHub (atau import repo ini di Vercel dan atur **Root Directory** ke `nextjs-vercel-supabase`).
+1. Push repositori ini ke GitHub lalu import ke Vercel (Next.js terdeteksi otomatis dari root repositori).
 2. Tambahkan Environment Variables di Vercel Project Settings:
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`

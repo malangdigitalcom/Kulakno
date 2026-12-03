@@ -5,20 +5,20 @@ import { ChevronDown } from 'lucide-react';
 
 const FAQ_ITEMS = [
   {
-    q: 'Apakah ada batas minimal pembelian untuk ikut patungan?',
-    a: 'Tidak ada batas minimal besar. Anda dapat memesan mulai dari 1 porsi saja sesuai kebutuhan stok mingguan kedai atau dapur, selama sisa kuota masih tersedia.',
+    q: 'Bisa beli cuma 1 porsi saja?',
+    a: 'Bisa. Anda bisa pesan mulai dari 1 porsi sesuai kebutuhan usaha, selama sisa kuota masih ada.',
   },
   {
-    q: 'Bagaimana jika kuota belum penuh sampai tanggal batas PO?',
-    a: 'Ketika tanggal batas PO berakhir, status paket otomatis ditutup. Tim Kulakno akan menghubungi peserta via WhatsApp untuk konfirmasi jadwal batch lanjutan atau pengembalian dana penuh.',
+    q: 'Bagaimana kalau kuota belum penuh sampai batas waktu?',
+    a: 'Kalau waktu habis dan kuota belum penuh, tim Kulakno akan hubungi Anda lewat WhatsApp untuk ikut kloter berikutnya atau uang kembali penuh.',
   },
   {
-    q: 'Apakah saya harus membuat akun atau login terlebih dahulu?',
-    a: 'Tidak perlu. Anda bisa langsung cek harga, hitung estimasi hemat, dan kirim pesanan terformat ke WhatsApp hanya dalam satu ketukan.',
+    q: 'Harus bikin akun atau login dulu?',
+    a: 'Tidak perlu. Anda bisa langsung cek harga, hitung totalnya, dan pesan lewat WhatsApp.',
   },
   {
-    q: 'Usaha kuliner di area mana saja yang bisa ikut?',
-    a: 'Layanan patungan bahan baku Kulakno difokuskan untuk pemilik kafe, warkop, restoran, warung makan, dan katering di wilayah Malang Raya.',
+    q: 'Area mana saja yang bisa ikut beli bareng?',
+    a: 'Sementara ini khusus untuk kafe, warkop, warung makan, restoran, dan katering di wilayah Malang Raya.',
   },
 ];
 
