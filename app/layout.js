@@ -1,5 +1,5 @@
 import "./globals.css";
-import Link from "@/components/Footer";
+import Script from "next/script";
 import AppState from "@/components/AppState";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -23,8 +23,10 @@ export default async function RootLayout({ children }) {
   const [toko, umkm] = await Promise.all([getToko(), getUmkm()]); // US-43 + US-51
   return (
     <html lang="id" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }} /></head>
       <body className="min-h-screen pb-16">
+        <Script id="skrip-tema" strategy="beforeInteractive">
+          {SKRIP_TEMA}
+        </Script>
         <AppState>
           <Header nama={toko.nama} wa={toko.wa} umkm={umkm?.akun.nama_umkm ?? null} />
           <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
