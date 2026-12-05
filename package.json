@@ -1,24 +1,26 @@
 {
   "name": "kulakno",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next typegen"
+    "lint": "eslint"
   },
   "dependencies": {
-    "@google/genai": "^1.0.0",
-    "@supabase/ssr": "^0.6.1",
-    "@supabase/supabase-js": "^2.49.4",
-    "lucide-react": "^0.546.0",
-    "next": "^16.0.0",
-    "react": "^19.0.1",
-    "react-dom": "^19.0.1"
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "^16.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.0",
-    "tailwindcss": "^4.1.0"
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "tailwindcss": "^4"
   }
 }

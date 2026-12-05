@@ -1,34 +1,17 @@
+// US-13: Next.js otomatis menautkan manifest ini di <head> semua halaman
 export default function manifest() {
   return {
-    name: 'Kulakno — Patungan Bahan Baku UMKM Malang Raya',
-    short_name: 'Kulakno',
-    description:
-      'Katalog patungan bahan baku grosir untuk kafe, warkop, restoran, dan katering UMKM di Malang Raya.',
-    start_url: '/',
-    scope: '/',
-    display: 'standalone',
-    background_color: '#F4F7FA',
-    theme_color: '#103E68',
-    lang: 'id',
+    name: "Kulakno — Kulakan Patungan UMKM",
+    short_name: "Kulakno",
+    description: "Buying group bahan baku & kemasan UMKM dengan harga grosir patungan.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#047857",
     icons: [
-      {
-        src: '/icons/pwa-192x192.png',
-        sizes: '192x192',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: '/icons/pwa-512x512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: '/icons/pwa-maskable-512x512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'maskable',
-      },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

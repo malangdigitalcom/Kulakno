@@ -1,55 +1,23 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+body { background: #f9fafb; color: #111827; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 
-  --color-primer-900: #0B2D4D;
-  --color-primer-700: #103E68;
-  --color-primer-100: #E3ECF5;
-
-  --color-perunggu-600: #9B7855;
-  --color-perunggu-800: #7A5A3A;
-  --color-perunggu-100: #F6EEE4;
-
-  --color-kertas: #F4F7FA;
-  --color-putih: #FFFFFF;
-  --color-garis: #CBD5E1;
-  --color-jejak: #E2E8F0;
-  --color-teks: #1E293B;
-  --color-teks-redup: #475569;
-
-  --color-sukses-700: #1F7A4D;
-  --color-sukses-100: #E4F4EC;
-  --color-waspada-700: #8A5A00;
-  --color-waspada-100: #FFF4D6;
-  --color-bahaya-700: #B42318;
-  --color-bahaya-100: #FDECEA;
-}
-
-@layer base {
-  html {
-    font-family: var(--font-sans);
-    background-color: var(--color-kertas);
-    color: var(--color-teks);
-    overflow-x: hidden;
-  }
-
-  body {
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+/* US-25: mode gelap — warna dasar dibalik lewat kelas .dark pada <html>, kontras teks dijaga */
+.dark body { background: #0b1220; color: #e5e7eb; }
+.dark .bg-white { background-color: #111827; }
+.dark .bg-gray-50 { background-color: #1f2937; }
+.dark .bg-emerald-50 { background-color: #064e3b; }
+.dark .bg-red-50 { background-color: #450a0a; }
+.dark .bg-green-50 { background-color: #052e16; }
+.dark .border, .dark .border-gray-200, .dark .border-t, .dark .border-b { border-color: #374151; }
+.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700 { color: #f3f4f6; }
+.dark .text-gray-600, .dark .text-gray-500 { color: #9ca3af; }
+.dark .text-emerald-700 { color: #6ee7b7; }
+.dark .text-red-700, .dark .text-red-600 { color: #fca5a5; }
+.dark .text-green-700 { color: #86efac; }
+.dark input, .dark select, .dark textarea { background-color: #1f2937; color: #f3f4f6; border-color: #4b5563; }
+.dark .hover\:bg-gray-50:hover { background-color: #1f2937; }
+.skeleton { animation: pulse 1.5s ease-in-out infinite; background: #e5e7eb; border-radius: 0.5rem; }
+.dark .skeleton { background: #374151; }
+@keyframes pulse { 50% { opacity: .5; } }

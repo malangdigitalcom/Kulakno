@@ -1,34 +1,13 @@
-import Link from 'next/link';
-import { PackageSearch } from 'lucide-react';
-import { HeaderPublik } from '../components/HeaderPublik';
+import Link from "next/link";
 
-export default function NotFoundPage() {
+// US-28
+export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col bg-kertas">
-      <HeaderPublik />
-      <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-putih border border-garis rounded-[12px] p-6 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-primer-100 text-primer-700 inline-flex items-center justify-center mx-auto">
-            <PackageSearch className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-1.5">
-            <h1 className="text-xl font-extrabold text-primer-900">
-              Halaman tidak ditemukan
-            </h1>
-            <p className="text-sm text-teks-redup leading-relaxed">
-              Paket patungan atau halaman yang Anda tuju tidak tersedia atau sudah tidak aktif.
-            </p>
-          </div>
-          <div>
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-[10px] bg-primer-700 hover:bg-primer-900 text-putih text-sm font-bold transition-colors"
-            >
-              Kembali ke katalog
-            </Link>
-          </div>
-        </div>
-      </main>
+    <div className="py-16 text-center">
+      <p className="text-5xl">🔍</p>
+      <h1 className="mt-3 text-2xl font-bold">Halaman tidak ditemukan</h1>
+      <p className="mt-1 text-gray-500">Produk atau halaman yang Anda cari tidak ada atau sudah tidak aktif.</p>
+      <Link href="/" className="mt-4 inline-block rounded-lg bg-emerald-600 px-5 py-2 font-semibold text-white">Kembali ke beranda Kulakno</Link>
     </div>
   );
 }

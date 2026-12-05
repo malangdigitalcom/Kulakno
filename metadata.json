@@ -1,6 +1,0 @@
-{
-  "name": "Kulakno",
-  "description": "Katalog group buying bahan baku patungan untuk UMKM Malang Raya.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

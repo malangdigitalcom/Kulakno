@@ -1,35 +1,30 @@
-'use server';
+"use server";
+import { redirect } from "next/navigation";
+import { supabaseSesi } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getAdmin } from "@/lib/auth";
+import { catatLog } from "@/lib/log";
 
-import { redirect } from 'next/navigation';
-import { klienAdmin } from '../../../lib/supabase/admin';
-
-export async function loginAdminAction(_prevState, formData) {
-  const email = String(formData.get('email') || '').trim();
-  const password = String(formData.get('password') || '');
-
-  if (!email || !password) {
-    return { error: 'Masukkan email dan password Anda.' };
+// US-04: login diproses di server lewat Supabase Auth
+export async function masuk(_prev, formData) {
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  const password = String(formData.get("password") || "");
+  if (!email || !password) return { error: "Email dan password wajib diisi.", email };
+  const s = await supabaseSesi("admin");
+  const { data, error } = await s.auth.signInWithPassword({ email, password });
+  if (error) return { error: "Email atau password salah.", email };
+  if (data.user.app_metadata?.role !== "admin") {
+    await s.auth.signOut();
+    return { error: "Akun ini bukan akun admin.", email };
   }
+  await catatLog(supabaseAdmin(), data.user, "login", data.user.email);
+  redirect("/admin");
+}
 
-  let supabase;
-  try {
-    supabase = await klienAdmin();
-  } catch {
-    return { error: 'Konfigurasi layanan masuk belum siap.' };
-  }
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (error || !data?.user) {
-    return { error: 'Email atau password tidak sesuai.' };
-  }
-
-  if (data.user.user_metadata?.wajib_ganti_password) {
-    redirect('/admin/password');
-  }
-
-  redirect('/admin');
+export async function keluar() {
+  const admin = await getAdmin();
+  if (admin) await catatLog(supabaseAdmin(), admin, "logout", admin.email);
+  const s = await supabaseSesi("admin");
+  await s.auth.signOut();
+  redirect("/admin/login");
 }
