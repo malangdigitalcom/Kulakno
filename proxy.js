@@ -9,17 +9,21 @@ export async function proxy(request) {
   if (TERBUKA.includes(pathname)) return NextResponse.next();
   const isAdmin = pathname.startsWith("/admin");
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
-    cookieOptions: { name: isAdmin ? "sb-kulakno-admin" : "sb-kulakno-umkm" },
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll(list) {
-        list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+  const supabase = createServerClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_PUBLISHABLE_KEY,
+    {
+      cookieOptions: { name: isAdmin ? "sb-kulakno-admin" : "sb-kulakno-umkm" },
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(list) {
+          list.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
       },
     },
-  });
+  );
   const { data: { user } } = await supabase.auth.getUser();
   const ok = isAdmin ? user && user.app_metadata?.role === "admin" : !!user;
   if (!ok) {
