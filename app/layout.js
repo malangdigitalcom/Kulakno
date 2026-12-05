@@ -1,65 +1,36 @@
-import { Plus_Jakarta_Sans } from 'next/font/google';
-import './globals.css';
-import { RegistrasiSW } from '../components/RegistrasiSW';
+import "./globals.css";
+import Link from "@/components/Footer";
+import AppState from "@/components/AppState";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import BandingBar from "@/components/BandingBar";
+import { getToko } from "@/lib/pengaturan";
+import { getUmkm } from "@/lib/auth";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '800'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-});
-
-function parseMetadataBase() {
-  const raw = (process.env.APP_URL || '').trim();
-  if (!raw) return undefined;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed;
-    }
-    return undefined;
-  } catch {
-    return undefined;
-  }
-}
+export const viewport = { themeColor: "#047857" };
 
 export const metadata = {
-  metadataBase: parseMetadataBase(),
-  title: 'Kulakno — Beli Bahan Baku Grosir Bareng UMKM Malang',
-  description:
-    'Ingin modal usaha lebih murah? Beli bahan baku kafe, warkop, dan katering bareng di Malang Raya. Harga grosir mulai 1 porsi, pesan via WhatsApp.',
-  openGraph: {
-    type: 'website',
-    locale: 'id_ID',
-    siteName: 'Kulakno',
-    title: 'Kulakno — Beli Bahan Baku Grosir Bareng UMKM Malang',
-    description:
-      'Ingin modal usaha lebih murah? Beli bahan baku kafe, warkop, dan katering bareng di Malang Raya. Harga grosir mulai 1 porsi, pesan via WhatsApp.',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Kulakno — Beli Bahan Baku Grosir Bareng UMKM Malang',
-    description:
-      'Ingin modal usaha lebih murah? Beli bahan baku kafe, warkop, dan katering bareng di Malang Raya. Harga grosir mulai 1 porsi, pesan via WhatsApp.',
-  },
-  icons: {
-    icon: '/icon.svg',
-    apple: '/apple-touch-icon.png',
-  },
+  applicationName: "Kulakno",
+  appleWebApp: { capable: true, title: "Kulakno" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+  title: "Kulakno — Kulakan Patungan UMKM",
+  description: "Buying group bahan baku & kemasan UMKM dengan harga grosir patungan.",
 };
 
-export const viewport = {
-  themeColor: '#103E68',
-  width: 'device-width',
-  initialScale: 1,
-};
+const SKRIP_TEMA = `try{var t=localStorage.getItem("kulakno:tema");if(t==="gelap"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const [toko, umkm] = await Promise.all([getToko(), getUmkm()]); // US-43 + US-51
   return (
-    <html lang="id" className={plusJakarta.variable}>
-      <body className="bg-kertas text-teks antialiased">
-        <RegistrasiSW />
-        {children}
+    <html lang="id" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }} /></head>
+      <body className="min-h-screen pb-16">
+        <AppState>
+          <Header nama={toko.nama} wa={toko.wa} umkm={umkm?.akun.nama_umkm ?? null} />
+          <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+          <Footer nama={toko.nama} jamBuka={toko.jamBuka} />
+          <BandingBar />
+        </AppState>
       </body>
     </html>
   );

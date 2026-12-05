@@ -1,0 +1,75 @@
+"use client";
+import { useActionState, useState, useTransition } from "react";
+import { simpanProduk } from "./actions";
+import { buatDeskripsi } from "./ai-actions";
+import { BADGES } from "@/lib/validasi";
+
+function Field({ label, error, children }) {
+  return (
+    <label className="block text-sm font-medium">{label}
+      <div className="mt-1 font-normal">{children}</div>
+      {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
+    </label>
+  );
+}
+const input = "w-full rounded-lg border px-3 py-2";
+
+export default function ProdukForm({ awal, kategori }) {
+  const [state, action, pending] = useActionState(simpanProduk, null);
+  const v = state?.values ?? awal; // US-34: isian tidak hilang saat error
+  const e = state?.errors ?? {};
+  const [deskripsi, setDeskripsi] = useState(v.deskripsi ?? "");
+  const [nama, setNama] = useState(v.nama ?? "");
+  const [kat, setKat] = useState(v.kategori_id ?? "");
+  const [aiBusy, startAi] = useTransition();
+  const [aiMsg, setAiMsg] = useState("");
+
+  function generate() {
+    setAiMsg("");
+    const namaKat = kategori.find((k) => k.id === kat)?.nama ?? "";
+    startAi(async () => {
+      const r = await buatDeskripsi(nama, namaKat);
+      if (r.error) setAiMsg(r.error);
+      else setDeskripsi(r.teks); // US-14: isi kolom deskripsi sebelum simpan
+    });
+  }
+
+  return (
+    <form action={action} className="grid max-w-2xl gap-4 rounded-xl border bg-white p-5">
+      {awal.id && <input type="hidden" name="id" value={awal.id} />}
+      {e._form && <p role="alert" className="rounded bg-red-50 p-2 text-sm text-red-700">{e._form}</p>}
+      <Field label="Nama produk" error={e.nama}><input name="nama" value={nama} onChange={(x) => setNama(x.target.value)} className={input} /></Field>
+      <Field label="Kategori" error={e.kategori_id}>
+        <select name="kategori_id" value={kat} onChange={(x) => setKat(x.target.value)} className={input}>
+          <option value="">— Tanpa kategori —</option>
+          {kategori.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
+        </select>
+      </Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Harga grosir / slot (Rp)" error={e.harga}><input name="harga" inputMode="numeric" defaultValue={v.harga} className={input} /></Field>
+        <Field label="Harga eceran/normal (opsional)" error={e.harga_normal}><input name="harga_normal" inputMode="numeric" defaultValue={v.harga_normal} className={input} /></Field>
+        <Field label="Total slot" error={e.slot_total}><input name="slot_total" inputMode="numeric" defaultValue={v.slot_total} className={input} /></Field>
+        <Field label="Sisa slot" error={e.sisa_slot}><input name="sisa_slot" inputMode="numeric" defaultValue={v.sisa_slot} className={input} /></Field>
+        <Field label="DP (%)" error={e.dp_persen}><input name="dp_persen" inputMode="numeric" defaultValue={v.dp_persen} className={input} /></Field>
+        <Field label="Badge" error={e.badge}>
+          <select name="badge" defaultValue={v.badge ?? ""} className={input}>{BADGES.map((b) => <option key={b} value={b}>{b || "— Tanpa badge —"}</option>)}</select>
+        </Field>
+      </div>
+      <Field label="Supplier" error={e.supplier}><input name="supplier" defaultValue={v.supplier} className={input} /></Field>
+      <Field label="Foto utama (JPG/PNG/WebP, maks 2 MB)" error={e.foto}><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" className={input} /></Field>
+      <Field label="Foto tambahan (maks 4, galeri)" error={e.foto_tambahan}><input type="file" name="foto_tambahan" multiple accept="image/jpeg,image/png,image/webp" className={input} /></Field>
+      <Field label="…atau URL foto utama (opsional)" error={e.foto_url}><input name="foto_url" defaultValue={v.foto_url ?? ""} placeholder="https://..." className={input} /></Field>
+      <div>
+        <Field label="Deskripsi" error={e.deskripsi}>
+          <textarea name="deskripsi" rows={4} value={deskripsi} onChange={(x) => setDeskripsi(x.target.value)} className={input} />
+        </Field>
+        <button type="button" onClick={generate} disabled={aiBusy} className="mt-2 rounded border border-emerald-600 px-3 py-1 text-sm text-emerald-700 disabled:opacity-50">
+          {aiBusy ? "AI menulis..." : "✨ Buat deskripsi dengan AI"}
+        </button>
+        {aiMsg && <p role="alert" className="mt-1 text-xs text-red-600">{aiMsg}</p>}
+      </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={v.aktif ?? true} /> Aktif (tampil di katalog)</label>
+      <button disabled={pending} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white disabled:opacity-60">{pending ? "Menyimpan..." : "Simpan"}</button>
+    </form>
+  );
+}

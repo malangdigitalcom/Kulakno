@@ -1,51 +1,20 @@
-# Kulakno — Next.js 16 + Supabase + Vercel
+# Kulakno — Buying Group Bahan Baku & Kemasan UMKM
 
-Aplikasi katalog beli bahan baku grosir bareng UMKM Malang Raya dengan Next.js 16 (App Router, JavaScript), Tailwind CSS 4, Supabase (Postgres + Auth + Storage), dan Vercel.
+Next.js (App Router) + Tailwind + Supabase + Vercel.
 
-## 1. Persiapan Supabase
+## Menjalankan
+1. `cp .env.local.example .env.local` lalu isi nilainya (jangan di-commit).
+2. Di Supabase → SQL Editor, jalankan berurutan: `supabase/01-dasar.sql`, `02-pesanan.sql`, `03-lanjutan.sql`, `04-po.sql`.
+3. `npm install` · `node scripts/buat-ikon.mjs` · `node --env-file=.env.local scripts/buat-admin.mjs admin@kulakno.id PasswordSementara123`
+4. `npm run dev` → http://localhost:3000 (admin: `/admin/login`, UMKM: `/umkm/login`).
 
-1. Buat project baru di [Supabase](https://supabase.com).
-2. Buka **SQL Editor**, salin seluruh isi `docs/schema.sql`, lalu jalankan sekali untuk membuat tabel `produk`, aturan RLS, hak akses kolom (`catatan_supplier` tertutup untuk publik `anon`), bucket Storage `produk-foto`, dan 3 produk contoh opsional.
-3. Buka **Authentication → Providers → Email** (atau **Sign In / Up**), **matikan opsi publik "Allow new users to sign up"** agar tidak ada akun selain admin yang bisa mendaftar.
-4. Buat **1 akun admin** di **Authentication → Users → Add user** dengan password sementara.
-   - Jika ingin memaksa admin mengganti password pada login pertama, tambahkan metadata pengguna:
-     ```json
-     { "wajib_ganti_password": true }
-     ```
-5. Ambil kredensial dari **Project Settings → API**:
-   - `Project URL` → `SUPABASE_URL`
-   - `Publishable / anon key` → `SUPABASE_PUBLISHABLE_KEY`
+## Variabel lingkungan
+| Nama | Sisi | Keterangan |
+| --- | --- | --- |
+| NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY | publik | Dibatasi RLS |
+| SUPABASE_SERVICE_ROLE_KEY | **server saja** | Mutasi data & Storage |
+| GEMINI_API_KEY, GEMINI_MODEL | **server saja** | AI deskripsi & tanya-jawab |
+| NEXT_PUBLIC_SITE_URL | publik | URL Vercel (sitemap/robots) |
 
-## 2. Jalankan di Lokal
-
-```bash
-npm install
-cp .env.example .env.local
-```
-
-Isi `.env.local`:
-
-```env
-SUPABASE_URL="https://xxxx.supabase.co"
-SUPABASE_PUBLISHABLE_KEY="eyJ..."
-AI_API_KEY="AIza..."
-ADMIN_WHATSAPP_NUMBER="6281234567890"
-```
-
-Jalankan server pengembangan:
-
-```bash
-npm run dev
-```
-
-Buka `http://localhost:3000`. Halaman admin diakses langsung lewat `/admin/login`.
-
-## 3. Deploy ke Vercel
-
-1. Push repositori ini ke GitHub lalu import ke Vercel (Next.js terdeteksi otomatis dari root repositori).
-2. Tambahkan Environment Variables di Vercel Project Settings:
-   - `SUPABASE_URL`
-   - `SUPABASE_PUBLISHABLE_KEY`
-   - `AI_API_KEY` *(opsional, untuk tombol Buat Deskripsi dengan AI)*
-   - `ADMIN_WHATSAPP_NUMBER` *(format `628...`, atau `belum dikonfirmasi`)*
-3. Klik **Deploy**.
+## Cek kualitas
+`node scripts/cek-keamanan.mjs && npm run lint && npm run build`
