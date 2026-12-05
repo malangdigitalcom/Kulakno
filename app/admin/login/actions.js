@@ -4,11 +4,11 @@ import { supabaseSesi } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getAdmin } from "@/lib/auth";
 import { catatLog } from "@/lib/log";
-import { ipKlien, batasi } from "@/lib/ratelimit";
+import { ipKlien, batasiDb } from "@/lib/ratelimit";
 
 // US-04: login diproses di server lewat Supabase Auth
 export async function masuk(_prev, formData) {
-  if (!batasi(`loginadmin:${await ipKlien()}`, 10, 10 * 60_000)) {
+  if (!(await batasiDb(`loginadmin:${await ipKlien()}`, 10, 10 * 60_000))) {
     return { error: "Terlalu banyak percobaan login. Coba lagi nanti." };
   }
   const email = String(formData.get("email") || "").trim().toLowerCase();
