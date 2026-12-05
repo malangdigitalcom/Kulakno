@@ -15,7 +15,10 @@ export async function tambahAdmin(_p, fd) {
   if (password.length < 8 || password.length > 72) return { error: "Password 8–72 karakter." };
   const db = supabaseAdmin();
   const { error } = await db.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { role: "admin" } });
-  if (error) return { error: "Gagal menambah admin: " + error.message };
+  if (error) {
+    console.error("[admin/akun] tambah admin:", error.message);
+    return { error: "Gagal menambah admin. Silakan coba lagi." };
+  }
   await catatLog(db, admin, "tambah admin", email);
   revalidatePath("/admin/akun");
   return { sukses: `Admin ${email} ditambahkan. Minta ia mengganti password.` };
