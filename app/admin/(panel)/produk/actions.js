@@ -48,7 +48,7 @@ export async function simpanProduk(_prev, formData) {
   } else {
     if (tambahan.length) data.foto_urls = tambahan;
     const { error } = await db.from("produk").insert(data);
-    if (error) return { errors: { _form: "Gagal menyimpan: " + error.message }, values: hasil.values };
+    if (error) { console.error("[admin/produk] simpan:", error.code); return { errors: { _form: "Gagal menyimpan produk. Coba lagi." }, values: hasil.values }; }
     await catatLog(db, admin, "tambah", data.nama);
   }
   segarkan();
@@ -63,7 +63,7 @@ export async function hapusProduk(_prev, formData) {
   const db = supabaseAdmin();
   const { data: p } = await db.from("produk").select("nama").eq("id", id).maybeSingle();
   const { error } = await db.from("produk").delete().eq("id", id);
-  if (error) return { error: error.code === "23503" ? "Produk masih terkait data lain. Nonaktifkan saja produk ini." : "Gagal menghapus: " + error.message };
+  if (error) return { error: error.code === "23503" ? "Produk masih terkait data lain. Nonaktifkan saja produk ini." : "Gagal menghapus produk. Coba lagi." };
   await catatLog(db, admin, "hapus", p?.nama ?? id);
   segarkan();
   return { ok: true };

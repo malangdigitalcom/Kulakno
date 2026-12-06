@@ -15,7 +15,7 @@ export async function gantiPassword(_prev, formData) {
   if (baru !== konfirmasi) return { error: "Konfirmasi password tidak sama." };
   const s = await supabaseSesi("admin");
   const { error } = await s.auth.updateUser({ password: baru });
-  if (error) return { error: "Gagal mengganti password: " + error.message };
+  if (error) { console.error("[admin/password] ganti:", error.code); return { error: "Gagal mengganti password. Coba lagi." }; }
   await catatLog(supabaseAdmin(), admin, "ganti password", admin.email); // masuk Log (US-45)
   return { sukses: "Password berhasil diganti." };
 }

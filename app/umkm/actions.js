@@ -25,7 +25,7 @@ export async function daftarUmkm(_p, fd) {
 
   const db = supabaseAdmin();
   const { data, error } = await db.auth.admin.createUser({ email: v.email, password, email_confirm: true });
-  if (error) return { values: v, errors: { email: /already|registered|exists/i.test(error.message) ? "Email sudah terdaftar. Silakan login." : "Gagal mendaftar: " + error.message } };
+  if (error) return { values: v, errors: { email: /already|registered|exists/i.test(error.message) ? "Email sudah terdaftar. Silakan login." : "Gagal mendaftar. Coba lagi beberapa saat." } };
   const { error: e2 } = await db.from("umkm_akun").insert({ id: data.user.id, nama_umkm: v.nama_umkm, nama_pemilik: v.nama_pemilik, kontak: hp, email: v.email });
   if (e2) { await db.auth.admin.deleteUser(data.user.id); return { values: v, errors: { _form: "Gagal menyimpan data UMKM." } }; }
 
