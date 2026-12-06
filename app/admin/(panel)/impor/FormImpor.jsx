@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { imporCsv } from "./actions";
+import Ikon from "@/components/Ikon";
 
 export default function FormImpor() {
   const [s, action, pending] = useActionState(imporCsv, null);
@@ -13,8 +14,8 @@ export default function FormImpor() {
       {s?.error && <p role="alert" className="rounded bg-red-50 p-2 text-sm text-red-700">{s.error}</p>}
       {s?.berhasil !== undefined && (
         <div className="rounded-xl border bg-white p-3 text-sm">
-          <p className="text-green-700">✔ Berhasil: {s.berhasil} baris</p>
-          <p className="text-red-700">✘ Gagal: {s.gagal.length} baris</p>
+          <p className="flex items-center gap-1.5 text-green-700"><Ikon nama="centang" />Berhasil: {s.berhasil} baris</p>
+          <p className="flex items-center gap-1.5 text-red-700"><Ikon nama="silang" />Gagal: {s.gagal.length} baris</p>
           <ul className="mt-1 list-disc pl-5">{s.gagal.map((g) => <li key={g.baris}>Baris {g.baris}: {g.pesan}</li>)}</ul>
         </div>
       )}

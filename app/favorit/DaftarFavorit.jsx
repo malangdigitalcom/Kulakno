@@ -16,6 +16,6 @@ export default function DaftarFavorit() {
   }, [fav, siap]);
   if (!siap || items === null) return <p className="text-gray-500">Memuat...</p>;
   const tampil = items.filter((p) => fav.includes(p.id));
-  if (tampil.length === 0) return <p className="rounded-lg border border-dashed p-8 text-center text-gray-500">Belum ada favorit. Tekan ikon 🤍 pada produk.</p>;
+  if (tampil.length === 0) return <p className="rounded-lg border border-dashed p-8 text-center text-gray-500">Belum ada favorit. Tekan ikon hati pada produk.</p>;
   return <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{tampil.map((p) => <ProdukCard key={p.id} p={p} />)}</div>;
 }

@@ -64,7 +64,7 @@ export default function ProdukForm({ awal, kategori }) {
           <textarea name="deskripsi" rows={4} value={deskripsi} onChange={(x) => setDeskripsi(x.target.value)} className={input} />
         </Field>
         <button type="button" onClick={generate} disabled={aiBusy} className="mt-2 rounded border border-emerald-600 px-3 py-1 text-sm text-emerald-700 disabled:opacity-50">
-          {aiBusy ? "AI menulis..." : "✨ Buat deskripsi dengan AI"}
+          {aiBusy ? "AI menulis..." : "Buat deskripsi dengan AI"}
         </button>
         {aiMsg && <p role="alert" className="mt-1 text-xs text-red-600">{aiMsg}</p>}
       </div>

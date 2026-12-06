@@ -1,5 +1,6 @@
 import CSButton from "@/components/CSButton";
 import { getToko } from "@/lib/pengaturan";
+import Ikon from "@/components/Ikon";
 
 export const metadata = { title: "Tentang Kulakno" };
 
@@ -20,7 +21,7 @@ export default async function Tentang() {
       </section>
       <section className="rounded-xl border bg-white p-4 text-sm">
         <h2 className="mb-2 font-bold">Titik ambil & kontak</h2>
-        <p>📍 {TOKO.alamat}</p><p>🕒 {TOKO.jamBuka}</p><p>📱 WhatsApp CS: {TOKO.wa}</p>
+        <p className="flex items-center gap-2"><Ikon nama="pin" className="h-4 w-4 text-emerald-700" />{TOKO.alamat}</p><p className="flex items-center gap-2"><Ikon nama="jam" className="h-4 w-4 text-emerald-700" />{TOKO.jamBuka}</p><p className="flex items-center gap-2"><Ikon nama="telepon" className="h-4 w-4 text-emerald-700" />WhatsApp CS: {TOKO.wa}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <CSButton nomor={TOKO.wa} topik="request" label="Request barang" />
           <CSButton nomor={TOKO.wa} topik="status" label="Tanya status" />

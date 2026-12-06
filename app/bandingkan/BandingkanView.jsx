@@ -17,7 +17,7 @@ export default function BandingkanView() {
     return () => { batal = true; };
   }, [siap, banding]);
   if (!siap || data === null) return <p className="text-gray-500">Memuat...</p>;
-  if (banding.length === 0) return <p className="rounded-lg border border-dashed p-8 text-center text-gray-500">Belum ada item dipilih. Tekan “⚖ Bandingkan” pada kartu produk (maksimal 2). <Link href="/katalog" className="text-emerald-700 underline">Ke katalog</Link></p>;
+  if (banding.length === 0) return <p className="rounded-lg border border-dashed p-8 text-center text-gray-500">Belum ada item dipilih. Tekan “Bandingkan” pada kartu produk (maksimal 2). <Link href="/katalog" className="text-emerald-700 underline">Ke katalog</Link></p>;
   return (
     <div className="space-y-3">
       <div className="grid gap-4 md:grid-cols-2">
