@@ -1,83 +1,110 @@
 # DESIGN: Kulakno
 
-Panduan tampilan untuk Agent dan manusia. Bagian 1 sampai 7 dirangkum dan dicocokkan dengan kode repo (commit `e5820da`: `app/globals.css`, `app/layout.js`, `app/page.js`, `components/*`). Bagian 8 adalah rancangan halaman baru yang **belum ada** di repo.
-Dokumen terkait: [AGENTS.md](AGENTS.md) · [PRD.md](PRD.md) · [user-stories.md](user-stories.md)
+Panduan tampilan untuk Agent dan manusia. Gaya sekarang: **modern, bersih, terang-hangat (terinspirasi LokalHPP)**. Dokumen ini menggantikan versi lama (gradasi hero, emoji, bayangan, font sistem).
+Dokumen terkait: [AGENTS.md](AGENTS.md) · [PRD.md](docs/PRD.md) · [user-stories.md](docs/user-stories.md)
 
-> **Pembaruan tampilan (gaya LokalHPP).** Palet `gray-*` dan `emerald-*` kini dipetakan ulang di `app/globals.css` (`@theme`) ke `stone-*` dan emerald tua (`emerald-600` tampil sebagai `emerald-800`, `emerald-700` sebagai `emerald-900`), jadi nama kelas di komponen tidak berubah. Font: DM Sans (isi), Plus Jakarta Sans (judul, `font-display`), JetBrains Mono (harga/angka, `font-mono`), dimuat lewat `next/font` (di-host sendiri, CSP tidak berubah). Ikon: tanpa emoji; pakai komponen `components/Ikon.jsx` (SVG garis, `<Ikon nama="keranjang" />`, rating lewat `<Bintang n={..} />`), jadi aturan "ikon = emoji" di bawah sudah digantikan. Latar `#F9F8F6`, kartu `rounded-xl border border-gray-200` tanpa bayangan, header menempel dengan blur (`.header-kaca`), beranda memakai foto di `public/images/`. Bagian 2 dan 3 di bawah yang menyebut warna/font lama dan gradasi hero sudah digantikan oleh catatan ini.
+**Aturan utama:** ikuti pola yang sudah ada. Hanya utilitas Tailwind v4, kelas di `app/globals.css`, dan `components/Ikon.jsx`. Jangan menambah pustaka UI, pustaka ikon, atau font eksternal baru.
 
-**Aturan utama:** ikuti pola yang sudah ada. Jangan menambah pustaka UI atau gaya baru. Hanya utilitas Tailwind (v4) dan kelas di `app/globals.css`.
+## 0. Prompt siap tempel untuk Agent
+
+```text
+Kamu mengerjakan Kulakno (Next.js 16 App Router, Tailwind v4, Supabase, bahasa Indonesia).
+Baca AGENTS.md dan DESIGN.md dulu. Ikuti DESIGN.md persis untuk semua tampilan baru:
+- Gaya modern, bersih, hangat: latar #F9F8F6, kartu putih "rounded-xl border border-gray-200" tanpa bayangan,
+  aksi utama emerald tua (tulis bg-emerald-600 / text-emerald-700 seperti biasa; globals.css memetakannya).
+- Judul pakai font-display (otomatis di h1-h4), harga dan angka pakai "font-mono tabular-nums", isi pakai font sans bawaan.
+- TANPA emoji. Ikon hanya dari components/Ikon.jsx (<Ikon nama="..."/>, rating <Bintang n={..}/>). Ikon baru: tambah path SVG garis ke BENTUK.
+- Pola bagian halaman: eyebrow kecil (text-xs font-medium text-emerald-700) + h2 (text-2xl font-bold sm:text-3xl), isi di grid gap-4/gap-10,
+  daftar bernomor pakai "divide-y divide-gray-200 border-y".
+- Mobile-first 375 px tanpa geser samping, mode gelap harus terbaca (pemetaan .dark di globals.css), fokus keyboard tetap terlihat.
+- Tanpa gradasi besar, tanpa bayangan tebal, tanpa rounded-2xl/3xl, tanpa warna di luar palet.
+- Ubah seminimal mungkin dan hanya yang diminta. Jangan jalankan Git atau SQL. Setelah selesai: node scripts/cek-keamanan.mjs, npm run lint, npm run build, laporkan apa adanya.
+```
 
 ## 1. Gaya dan nada
 
-* Bersih, ramah, seperti toko grosir online. Bahasa Indonesia sehari-hari, ringkas, tanpa istilah teknis.
+* Modern, rapi, banyak ruang kosong, hierarki jelas lewat ukuran dan berat huruf, bukan lewat warna ramai.
+* Bahasa Indonesia sehari-hari, ringkas, tanpa istilah teknis. Tanpa emoji di UI, di teks, maupun di pesan error.
 * Harga selalu memakai `rupiah()` dari `lib/format`. Jangan menulis format uang sendiri.
-* Mobile-first. Semua halaman harus rapi di lebar 375 px tanpa geser samping.
+* Mobile-first. Semua halaman rapi di lebar 375 px tanpa geser samping.
 
 ## 2. Warna
 
-| Peran | Kelas Tailwind | Catatan |
+Kelas `gray-*` dan `emerald-600/700` **dipetakan ulang** di `app/globals.css` (`@theme`). Tetap tulis nama kelas yang sama di komponen; hasilnya otomatis hangat (stone) dan hijau tua.
+
+| Peran | Tulis di komponen | Tampil sebagai |
 | :--- | :--- | :--- |
-| Aksi utama, harga, tautan penting | `emerald-600` / `emerald-700` | Tombol utama `bg-emerald-600 hover:bg-emerald-700 text-white` |
-| Tombol WhatsApp dan Bantuan CS | `green-600` / `green-700` | WhatsApp isi hijau `bg-green-600`; CS bingkai `border-green-600 text-green-700 hover:bg-green-50`. Sengaja beda dari emerald |
-| Tombol sekunder | `border-emerald-600 text-emerald-700` | Contoh: "Tambah ke keranjang" |
-| Hero beranda | gradasi `from-emerald-600 via-emerald-700 to-teal-900` | Tombol CTA hero `bg-amber-400 text-emerald-950`, tombol kedua bingkai putih |
-| Warna tema browser | `#047857` | `viewport.themeColor` di `app/layout.js` |
-| Fallback foto | `bg-emerald-50` + ikon 📦 | `components/Foto.jsx` |
-| Latar halaman | `#f9fafb` (body) | Mode gelap `#0b1220` |
-| Kartu | `bg-white border border-gray-200` | Mode gelap otomatis lewat `.dark` |
-| Teks utama | `text-gray-900` | |
-| Teks pendukung | `text-gray-500` / `text-gray-600` | |
-| Harga normal dicoret | `text-gray-400 line-through` | |
+| Latar halaman | (body) | `#F9F8F6` (gelap `#171412`) |
+| Kartu, panel | `bg-white border border-gray-200` | putih, border stone-200 (gelap `#1f1b19`, `#3a3532`) |
+| Teks utama | `text-gray-900` | stone-900 |
+| Teks pendukung | `text-gray-600` / `text-gray-500` | stone-600 / stone-500 |
+| Aksi utama (tombol isi) | `bg-emerald-600 hover:bg-emerald-700 text-white` | emerald-800 / emerald-900 |
+| Harga, tautan penting, eyebrow | `text-emerald-700` | emerald-900 (gelap `#6ee7b7`) |
+| Info lembut | `bg-emerald-50` | hijau sangat muda |
+| Tombol sekunder | `border border-gray-300 bg-white hover:bg-gray-50` | bingkai stone |
+| WhatsApp / Bantuan CS | `border-green-600 text-green-700 hover:bg-green-50` | tetap hijau, sengaja beda dari emerald |
 | Badge promo | `bg-amber-500 text-white` | Baru, Terlaris, Hemat Grosir |
 | Habis / bahaya / error | `red-600`, `bg-red-50`, `text-red-700` | |
 | Berhasil | `green-50`, `text-green-700` | |
-| Info lembut | `bg-emerald-50` | Dipakai untuk kotak ajakan patungan |
+| Harga normal dicoret | `text-gray-400 line-through` | |
+| Warna tema browser | `#047857` | `viewport.themeColor` di `app/layout.js` |
 
-Jangan memakai warna di luar daftar ini tanpa alasan kuat.
+Jangan memakai warna di luar daftar ini tanpa alasan kuat. Jangan menulis `stone-*` atau hex langsung di komponen.
 
-## 3. Tipografi dan jarak
+## 3. Tipografi
 
-* Font sistem (`ui-sans-serif, system-ui, ...`). Jangan memuat font eksternal.
-* Judul kartu `font-semibold`, harga `font-bold text-emerald-700`, keterangan `text-xs text-gray-500`.
-* Lebar isi `mx-auto max-w-6xl px-4`. Jarak antar blok `space-y-*` atau `gap-*`.
+Dimuat lewat `next/font/google` di `app/layout.js` (di-host sendiri, CSP tidak berubah). Jangan menambah font lain.
+
+* **DM Sans**: teks isi (default `font-sans`).
+* **Plus Jakarta Sans**: judul. `h1` sampai `h4` otomatis memakai `font-display` dengan `letter-spacing -0.025em`; untuk elemen lain pakai kelas `font-display`.
+* **JetBrains Mono**: harga, jumlah slot, angka tabel. Pakai `font-mono tabular-nums`.
+* Skala: hero `text-[clamp(2.25rem,4vw,3.35rem)] font-bold leading-[1.1] text-balance`; judul bagian `text-2xl font-bold sm:text-3xl`; judul kartu `text-base font-semibold`; isi `text-sm`/`text-base` dengan `leading-relaxed`; keterangan `text-xs text-gray-500`.
+* Lebar isi `mx-auto max-w-6xl px-4 sm:px-6`. Jarak antar bagian beranda `space-y-16`.
 
 ## 4. Komponen
 
-* **Kartu produk:** `rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md`. **Panel** (pesan, kotak info): `rounded-xl border bg-white p-4`. Blok beranda lebih besar: `rounded-2xl` (kartu) dan `rounded-3xl` (hero dan ajakan akhir).
+* **Kartu produk:** `rounded-xl border border-gray-200 bg-white transition-colors hover:border-emerald-800`, **tanpa bayangan**. Isi: foto `h-40`, badge kiri atas, tombol favorit bulat kanan atas, label "Habis / Slot Penuh" merah bila `sisa_slot <= 0`, kategori (`text-xs font-medium text-emerald-700`), nama, harga `font-mono font-semibold` dengan harga normal dicoret, **bar progres slot** (`h-1.5 rounded-full`, terisi `bg-emerald-600`, teks `terisi/total slot` dan `Sisa N`), tombol Bandingkan.
+* **Panel/form:** `rounded-xl border border-gray-200 bg-white p-4`. Radius terbesar adalah `rounded-xl`; jangan memakai `rounded-2xl`/`rounded-3xl`. Pil kategori boleh `rounded-full`.
+* **Tombol utama:** `inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700`. **Sekunder:** `rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium hover:bg-gray-50`. Tombol kecil di header/kartu: `rounded-lg px-3 py-1.5 text-sm`.
+* **Header:** `header-kaca sticky top-0 z-30 border-b border-gray-200` (latar semi-transparan dengan blur di `globals.css`). Logo `font-display text-lg font-bold tracking-tight`. Tautan `text-sm font-medium text-gray-600 hover:text-gray-900 hover:underline underline-offset-4`. Keranjang: tombol emerald dengan badge angka `font-mono`. Panel admin memakai header ringkas.
+* **Footer:** satu baris, `border-t border-gray-200 py-8 text-sm text-gray-600`, nama toko `font-display font-semibold`.
+* **Pola bagian halaman:** eyebrow (`text-xs font-medium text-emerald-700`) + `h2`, lalu isi. Daftar langkah memakai `ol` dengan `divide-y divide-gray-200 border-y border-gray-200`, judul `0N. Judul`. Kartu keunggulan: `rounded-xl border bg-white p-5` dengan ikon dalam kotak `h-10 w-10 rounded-lg bg-emerald-50 text-emerald-800`.
+* **Beranda:** hero dua kolom (teks + foto `rounded-xl border`), baris statistik tiga kolom dengan `border-t`, banner, produk, cara kerja (foto + daftar bernomor), keunggulan, FAQ (`details` berpemisah garis), ajakan penutup `rounded-xl bg-emerald-50`. Foto ada di `public/images/` dan memakai `<img>` biasa (beri komentar `eslint-disable-next-line @next/next/no-img-element`), selalu dengan `alt`.
 * **Grid produk:** `grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4`. Isi halaman: `<main className="mx-auto max-w-6xl px-4 py-6">`, `body` `min-h-screen pb-16` (ruang untuk bar Bandingkan).
-* **Ikon:** emoji (📦 🛒 💬 🔍 🌾 🌙 ☀️), tidak ada pustaka ikon. Jangan menambahkannya.
-* **Isi kartu produk:** foto `h-40`, badge kiri atas, tombol favorit kanan atas, label "Habis / Slot Penuh" merah bila `sisa_slot <= 0`, harga `Rp X / slot` dengan harga normal dicoret.
-* **Tombol:** besar (aksi di halaman) `rounded-lg px-5 py-3 font-semibold`; beranda `rounded-xl px-6 py-3 font-bold`; kecil di header `rounded bg-emerald-600 px-3 py-1`. Stepper jumlah `h-9 w-9 rounded border`. Warna lihat bagian 2.
-* **Input:** `rounded border px-2 py-1` (angka) atau `rounded-lg border px-3 py-2` (pilihan penuh lebar), label membungkus kolom (`<label className="block text-sm font-medium">`).
+* **Input:** `rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-800`; label membungkus kolom (`block text-sm font-medium`). Stepper jumlah `h-9 w-9 rounded border`.
 * **Panel habis:** `rounded-xl border border-red-200 bg-red-50 p-4`, judul `font-semibold text-red-700`.
-* **Header:** logo `text-xl font-bold text-emerald-700`, navigasi kanan (Katalog, Favorit, Tentang, Masuk UMKM atau nama UMKM, Bantuan CS, Keranjang, tema). Panel admin memakai header ringkas.
-* **Form:** error berwarna merah (`text-red-600`/`text-red-700`), pesan berhasil hijau (`text-green-700`) atau `text-emerald-700` dengan `role="status"`.
+* **Form:** error merah (`text-red-600`/`text-red-700`, `role="alert"`), pesan berhasil hijau (`text-green-700` atau `text-emerald-700`, `role="status"`).
 * **Kosong dan gagal:** selalu ada teks jelas (contoh "Belum ada produk kulakan yang dibuka."), bukan layar kosong.
-* **Memuat dan 404:** skeleton memakai kelas `.skeleton` dalam grid yang menyerupai katalog (`app/loading.js`). Halaman 404: emoji 🔍, judul, satu kalimat, tombol "Kembali ke beranda Kulakno" (`app/not-found.js`).
+* **Memuat dan 404:** skeleton memakai kelas `.skeleton` dalam grid yang menyerupai katalog (`app/loading.js`). Halaman 404: ikon `cari` dalam kotak, judul, satu kalimat, tombol "Kembali ke beranda Kulakno".
 
-## 5. Mode gelap (US-25)
+## 5. Ikon (tanpa emoji)
 
-Dikendalikan kelas `.dark` pada `<html>` (lihat `app/globals.css`). Tombol tema berteks "🌙 Gelap" / "☀️ Terang"; pilihan disimpan di `localStorage` kunci `kulakno:tema`, dan skrip awal di `app/layout.js` (lewat `next/script`) mencegah kedip. Pakai kelas Tailwind yang sudah dipetakan di sana
-(`bg-white`, `bg-gray-50`, `bg-emerald-50`, `text-gray-*`, `text-emerald-700`, `border-gray-200`, dll).
-Bila perlu warna baru, tambahkan pemetaan `.dark` di `globals.css`, jangan menulis warna tetap di komponen. Kontras teks harus tetap terbaca.
+* Satu-satunya sumber ikon: `components/Ikon.jsx`. Pakai `<Ikon nama="keranjang" className="h-4 w-4" />`; `isi` untuk versi terisi (hati, bintang). Rating: `<Bintang n={rating} />`.
+* Nama yang tersedia: `keranjang`, `user`, `chat`, `bandingkan`, `centang`, `silang`, `hati`, `tautan`, `matahari`, `bulan`, `bintang`, `printer`, `cari`, `paket`, `ai`, `pin`, `jam`, `telepon`, `uang`, `gembok`, `struk`, `tim`, `bot`.
+* Ikon baru: tambahkan path SVG gaya garis (viewBox 24, stroke 2, ujung bulat) ke `BENTUK`. Jangan memasang `lucide-react` atau pustaka lain.
+* Ikon dekoratif (`aria-hidden`); tombol tetap punya teks atau `aria-label`. Ikon tanpa teks hanya untuk aksi yang sudah umum (favorit, tema) dan wajib `aria-label`.
+* Karakter seperti ★ ✓ ⚖ juga dianggap emoji: jangan dipakai di UI.
 
-## 6. Aksesibilitas dan perilaku
+## 6. Mode gelap (US-25)
 
-Yang sudah ada di kode: `aria-label` pada tombol tema dan input jumlah, `alt` pada foto, `role="status"` pada pesan singkat, tautan WhatsApp `target="_blank" rel="noopener noreferrer"`. Sisanya adalah **aturan untuk fitur baru** (belum tentu sudah dipakai di semua halaman lama):
+Dikendalikan kelas `.dark` pada `<html>` (`app/globals.css`). Tombol tema berikon matahari/bulan; pilihan disimpan di `localStorage` kunci `kulakno:tema`, dan skrip awal di `app/layout.js` (lewat `next/script`) mencegah kedip. Pakai kelas Tailwind yang sudah dipetakan di sana (`bg-white`, `bg-gray-50`, `bg-gray-200`, `bg-emerald-50`, `text-gray-*`, `text-emerald-700`, `border-gray-200`, `hover:text-gray-900`, dll).
+Bila perlu warna baru, tambahkan pemetaan `.dark` di `globals.css`, jangan menulis warna tetap di komponen. Kelas dengan opasitas (mis. `bg-white/90`) tidak ikut terpetakan: pakai kelas khusus di `globals.css` seperti `.header-kaca`. Kontras teks harus tetap terbaca.
 
-* Tombol dan tautan punya teks jelas, bukan hanya emoji. Gambar punya `alt`.
-* Area sentuh minimal nyaman di HP. Fokus keyboard tidak dihilangkan.
-* Fitur baru yang mengirim data sebaiknya menonaktifkan tombol saat memproses agar tidak terkirim dua kali (belum terlihat di `OrderPanel`).
-* Tautan eksternal selalu dibuka di tab baru dengan `rel="noopener noreferrer"`.
+## 7. Aksesibilitas, gerak, dan performa
 
-## 7. Satuan dan harga per satuan (US-58)
+* Tombol dan tautan punya teks jelas atau `aria-label`. Gambar punya `alt`. Fokus keyboard tetap terlihat (`:focus-visible` di `globals.css`, jangan dihilangkan). Area sentuh nyaman di HP.
+* Gerak hanya `transition-colors`; tanpa animasi besar. Hormati `prefers-reduced-motion`.
+* Tautan eksternal dibuka di tab baru dengan `rel="noopener noreferrer"`. Tombol yang mengirim data dinonaktifkan saat memproses.
+* Performa: foto statis ke `public/images/` maksimal sekitar 100 KB (lebar 900 px, JPEG kualitas 70). Efek blur hanya di header; jangan menambah `backdrop-blur` di banyak elemen. Data publik yang dibaca layout dan halaman sekaligus (mis. `getToko()`) sebaiknya dibungkus `cache()` dari React agar tidak query dobel.
+
+## 8. Satuan dan harga per satuan (US-58)
 
 * Di bawah harga per slot, bila `isi_per_slot` terisi, tampilkan satu baris kecil: `Rp X / kg` (teks `text-xs text-gray-500`).
   `X = harga / isi_per_slot`, satuan mengikuti kolom `satuan` (kg, liter, butir, pcs).
 * Produk tanpa `isi_per_slot` tampil seperti sebelumnya, tanpa baris tambahan.
 * Pembulatan ke rupiah penuh dengan `rupiah()`.
 
-## 8. Halaman baru: Kalkulator HPP (US-56, US-57)
+## 9. Halaman baru: Kalkulator HPP (US-56, US-57)
 
 Rute `/hpp`, publik, tanpa login. Satu kolom di HP, dua kolom (form dan hasil) mulai layar `md`.
 

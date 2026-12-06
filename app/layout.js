@@ -11,7 +11,7 @@ import { getUmkm } from "@/lib/auth";
 // Font di-host sendiri oleh next/font saat build, jadi CSP (font-src 'self') tidak berubah.
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
 
 export const viewport = { themeColor: "#047857" };
 
