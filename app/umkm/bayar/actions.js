@@ -5,12 +5,14 @@ import { requireUmkm } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { UUID_RE } from "@/lib/format";
 import { METODE } from "@/lib/po";
+import { batasiDb } from "@/lib/ratelimit";
 
 // US-52/US-53/K-10/K-11: status DP tercatat; slot berkurang atomik lewat fungsi database
 export async function prosesSimulasi(fd) {
   const id = String(fd.get("id") || ""), aksi = String(fd.get("aksi") || "");
   const { akun } = await requireUmkm(`/umkm/bayar/${id}`);
   if (!UUID_RE.test(id)) redirect("/umkm");
+  if (!(await batasiDb(`bayar:${akun.id}`, 20, 10 * 60_000))) redirect(`/umkm/bayar/${id}?info=lain`);
   const metode = METODE.some((m) => m.id === fd.get("metode")) ? String(fd.get("metode")) : METODE[0].id;
   const db = supabaseAdmin();
   // hanya pesanan milik UMKM ini yang masih menunggu
