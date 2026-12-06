@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Galeri from "@/components/Galeri";
 import OrderPanel from "@/components/OrderPanel";
+import ProgressSlot from "@/components/ProgressSlot";
 import FavoritButton from "@/components/FavoritButton";
 import ShareButton from "@/components/ShareButton";
 import GridProduk from "@/components/GridProduk";
@@ -47,6 +48,7 @@ export default async function DetailProduk({ params }) {
           {ulasan.daftar.length > 0 && <p className="text-sm">⭐ {ulasan.rata.toFixed(1)} ({ulasan.daftar.length} ulasan)</p>}
           <p className="text-sm text-gray-500">Supplier: {p.supplier || "-"} · DP {p.dp_persen}% · pelunasan sisa via COD di luar aplikasi</p>
           <p className="whitespace-pre-line text-gray-700">{p.deskripsi || "Belum ada deskripsi."}</p>
+          <ProgressSlot total={p.slot_total} sisa={p.sisa_slot} besar />
           <OrderPanel produk={{ id: p.id, nama: p.nama, harga: p.harga, sisa_slot: p.sisa_slot }} varian={varian} waNomor={toko.wa} />
           <div className="flex items-center gap-2"><FavoritButton id={p.id} className="border" /><ShareButton judul={p.nama} /></div>
         </div>
