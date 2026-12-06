@@ -1,4 +1,5 @@
 // K-06/K-11/K-13: header keamanan dasar + CSP + batas unggah foto (US-29)
+// K-01: alamat Supabase tidak lagi dikirim ke browser. Foto produk dilayani lewat /foto/* (rewrites di bawah).
 const isDev = process.env.NODE_ENV !== "production";
 
 const csp = [
@@ -7,7 +8,8 @@ const csp = [
   // Di production React tidak memakainya, jadi CSP tetap ketat.
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co",
+  // Foto kini berasal dari domain sendiri (/foto/*), jadi domain Supabase tidak perlu diizinkan lagi.
+  "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self'",
   "object-src 'none'",
@@ -32,6 +34,13 @@ const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 const nextConfig = {
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
+  // Foto produk: /foto/produk/xxx.jpg diteruskan ke bucket publik produk-foto di Supabase Storage.
+  async rewrites() {
+    const base = process.env.SUPABASE_URL;
+    return base
+      ? [{ source: "/foto/:path*", destination: `${base}/storage/v1/object/public/produk-foto/:path*` }]
+      : [];
+  },
   async headers() {
     return [
       { source: "/:path*", headers },

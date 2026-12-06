@@ -16,12 +16,20 @@ import Ikon, { Bintang } from "@/components/Ikon";
 
 export const dynamic = "force-dynamic";
 
+// K-01: foto produk dilayani lewat /foto/... (rewrites). Pratinjau WhatsApp/media sosial butuh alamat absolut.
+function gambarOg(fotoUrl) {
+  if (!fotoUrl) return [];
+  if (!fotoUrl.startsWith("/")) return [{ url: fotoUrl }];
+  const situs = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+  return situs ? [{ url: `${situs}${fotoUrl}` }] : [];
+}
+
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const p = await getProduk(id);
   if (!p) return { title: "Produk tidak ditemukan — Kulakno" };
   const deskripsi = (p.deskripsi || `Kulakan patungan ${p.nama} — ${rupiah(p.harga)} per slot.`).slice(0, 160);
-  return { title: `${p.nama} — Kulakno`, description: deskripsi, openGraph: { title: p.nama, description: deskripsi, type: "website", images: p.foto_url ? [{ url: p.foto_url }] : [] } };
+  return { title: `${p.nama} — Kulakno`, description: deskripsi, openGraph: { title: p.nama, description: deskripsi, type: "website", images: gambarOg(p.foto_url) } };
 }
 
 export default async function DetailProduk({ params }) {
