@@ -36,7 +36,7 @@ export async function imporCsv(_p, fd) {
   });
   if (valid.length) {
     const { error } = await db.from("produk").insert(valid);
-    if (error) return { error: "Gagal menyimpan ke database: " + error.message };
+    if (error) { console.error("[admin/impor] simpan:", error.code); return { error: "Gagal menyimpan ke database. Periksa isi file lalu coba lagi." }; }
     await catatLog(db, admin, "impor csv", `${valid.length} produk`);
     revalidatePath("/"); revalidatePath("/admin");
   }
