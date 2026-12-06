@@ -2,6 +2,7 @@ import Link from "next/link";
 import Foto from "@/components/Foto";
 import FavoritButton from "@/components/FavoritButton";
 import BandingkanButton from "@/components/BandingkanButton";
+import ProgressSlot from "@/components/ProgressSlot";
 import { rupiah } from "@/lib/format";
 
 export default function ProdukCard({ p }) {
@@ -23,8 +24,8 @@ export default function ProdukCard({ p }) {
           {rupiah(p.harga)} <span className="text-xs font-normal text-gray-500">/ slot</span>
           {coret && <span className="ml-2 text-xs font-normal text-gray-400 line-through">{rupiah(p.harga_normal)}</span>}
         </p>
-        {!habis && <p className="text-xs text-gray-500">Sisa {p.sisa_slot} slot</p>}
-        <div className="pt-1"><BandingkanButton id={p.id} /></div>
+        {p.slot_total > 0 ? <ProgressSlot total={p.slot_total} sisa={p.sisa_slot} /> : !habis && <p className="text-xs text-gray-500">Sisa {p.sisa_slot} slot</p>}
+        <div className="mt-auto pt-2"><BandingkanButton id={p.id} /></div>
       </div>
       <FavoritButton id={p.id} className="absolute right-2 top-2" />
     </div>
