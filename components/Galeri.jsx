@@ -2,9 +2,12 @@
 import { useState } from "react";
 import Foto from "@/components/Foto";
 
+// K-01: alamat foto bisa berupa /foto/... (dilayani lewat rewrites) atau https://... dari luar
+const FOTO_VALID = /^(https?:\/\/|\/foto\/)/i;
+
 // US-18: foto utama + thumbnail; tetap normal untuk 1 foto / 0 foto
 export default function Galeri({ fotos, alt }) {
-  const daftar = [...new Set((fotos || []).filter((u) => typeof u === "string" && /^https?:\/\//i.test(u)))];
+  const daftar = [...new Set((fotos || []).filter((u) => typeof u === "string" && FOTO_VALID.test(u)))];
   const [aktif, setAktif] = useState(0);
   if (daftar.length === 0) return <Foto src={null} alt={alt} className="h-72 w-full rounded-xl md:h-96" />;
   return (
