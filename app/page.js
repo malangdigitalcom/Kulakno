@@ -39,8 +39,8 @@ export default async function Beranda() {
         <div className="flex flex-col justify-between">
           <div>
             <p className="text-sm font-medium text-emerald-700">Buying group bahan baku &amp; kemasan UMKM</p>
-            <h1 className="mt-3 text-balance text-[clamp(2.25rem,4vw,3.35rem)] font-bold leading-[1.1]">Kulakan patungan, harga grosir untuk usaha kecilmu.</h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600">Gabung dengan UMKM lain, ambil slot, bayar DP, dan lunasi sisanya saat barang diterima (COD).</p>
+            <h1 className="mt-3 text-balance text-[clamp(2.25rem,4vw,3.35rem)] font-bold leading-[1.1]">This Is Ekonomi,Group buying Solusinya.</h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600">Beli bahan baku harga grosir tanpa modal besar dengan sistem beli patungan, sekaligus bantu supplier lokal terus berkembang. Cukup ambil slot sesuai kebutuhanmu, amankan pakai DP, dan lunasi pas barang sampai (COD).</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href="/katalog" className={tombolUtama}>Lihat Katalog <span aria-hidden="true">→</span></Link>
               <Link href="/umkm/daftar" className={tombolSekunder}>Daftar UMKM</Link>
