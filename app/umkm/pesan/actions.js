@@ -15,7 +15,7 @@ export async function buatPesanan(_p, fd) {
   const jumlah = parseInt(fd.get("jumlah"), 10);
   if (!UUID_RE.test(produkId)) return { error: "Produk tidak valid." };
   if (!Number.isInteger(jumlah) || jumlah < 1) return { error: "Jumlah slot minimal 1." };
-  if (!batasi(`po:${akun.id}`, 10, 10 * 60_000)) return { error: "Terlalu banyak pesanan dalam waktu singkat." };
+  if (!(await batasi(`po:${akun.id}`, 10, 10 * 60_000))) return { error: "Terlalu banyak pesanan dalam waktu singkat." };
   const p = await getProduk(produkId);
   if (!p) return { error: "Produk tidak ditemukan atau sudah tidak aktif." };
   if (p.sisa_slot <= 0) return { error: "Slot sudah penuh." };
