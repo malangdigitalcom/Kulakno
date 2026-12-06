@@ -5,6 +5,7 @@ import CSButton from "@/components/CSButton";
 import { rupiah, pesanProduk, waUrl } from "@/lib/format";
 import Link from "next/link";
 import { catatKlik } from "@/lib/klik-client";
+import Ikon from "@/components/Ikon";
 
 // US-12 jumlah, US-19 habis, US-21 keranjang, US-48 varian, US-52 pesan slot PO (wajib akun UMKM)
 export default function OrderPanel({ produk, varian = [], waNomor }) {
@@ -51,7 +52,7 @@ export default function OrderPanel({ produk, varian = [], waNomor }) {
         <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => catatKlik(produk.id, "produk")} className="rounded-lg bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700">Pesan via WhatsApp</a>
         <Link href={`/umkm/pesan?produk=${produk.id}&jumlah=${jumlah}${pilih ? `&varian=${pilih.id}` : ""}`} className="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Pesan slot PO (bayar DP)</Link>
         <button type="button" onClick={() => { tambah({ id: produk.id, key: pilih ? `${produk.id}:${pilih.id}` : produk.id, nama: produk.nama, varian: pilih?.nama, harga, jumlah, maks }); setInfo("Ditambahkan ke keranjang"); setTimeout(() => setInfo(""), 2000); }}
-          className="rounded-lg border border-emerald-600 px-5 py-3 font-semibold text-emerald-700">🛒 Tambah ke keranjang</button>
+          className="rounded-lg border border-emerald-600 px-5 py-3 font-semibold text-emerald-700"><Ikon nama="keranjang" className="mr-2 h-4 w-4" />Tambah ke keranjang</button>
       </div>
       {info && <p role="status" className="text-sm text-emerald-700">{info}</p>}
     </div>

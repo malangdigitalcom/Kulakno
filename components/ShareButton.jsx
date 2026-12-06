@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Ikon from "@/components/Ikon";
 
 // US-23: Web Share API, cadangan salin ke clipboard, lalu cadangan prompt manual
 export default function ShareButton({ judul }) {
@@ -18,7 +19,7 @@ export default function ShareButton({ judul }) {
   }
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="button" onClick={bagikan} className="rounded-lg border px-3 py-2 text-sm">🔗 Bagikan</button>
+      <button type="button" onClick={bagikan} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium transition-colors hover:bg-gray-50"><Ikon nama="tautan" />Bagikan</button>
       {pesan && <span role="status" className="text-sm text-emerald-700">{pesan}</span>}
     </span>
   );

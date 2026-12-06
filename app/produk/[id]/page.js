@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Galeri from "@/components/Galeri";
 import OrderPanel from "@/components/OrderPanel";
-import ProgressSlot from "@/components/ProgressSlot";
 import FavoritButton from "@/components/FavoritButton";
 import ShareButton from "@/components/ShareButton";
 import GridProduk from "@/components/GridProduk";
@@ -13,6 +12,7 @@ import { getProduk, getProdukTerkait } from "@/lib/data";
 import { getUlasan, getVarian } from "@/lib/data-lanjut";
 import { getToko } from "@/lib/pengaturan";
 import { rupiah } from "@/lib/format";
+import Ikon, { Bintang } from "@/components/Ikon";
 
 export const dynamic = "force-dynamic";
 
@@ -45,20 +45,19 @@ export default async function DetailProduk({ params }) {
             {rupiah(p.harga)} <span className="text-sm font-normal text-gray-500">/ slot</span>
             {coret && <span className="ml-2 text-base font-normal text-gray-400 line-through">{rupiah(p.harga_normal)}</span>}
           </p>
-          {ulasan.daftar.length > 0 && <p className="text-sm">⭐ {ulasan.rata.toFixed(1)} ({ulasan.daftar.length} ulasan)</p>}
+          {ulasan.daftar.length > 0 && <p className="flex items-center gap-1.5 text-sm"><Ikon nama="bintang" isi className="h-4 w-4 text-amber-500" />{ulasan.rata.toFixed(1)} ({ulasan.daftar.length} ulasan)</p>}
           <p className="text-sm text-gray-500">Supplier: {p.supplier || "-"} · DP {p.dp_persen}% · pelunasan sisa via COD di luar aplikasi</p>
           <p className="whitespace-pre-line text-gray-700">{p.deskripsi || "Belum ada deskripsi."}</p>
-          <ProgressSlot total={p.slot_total} sisa={p.sisa_slot} besar />
           <OrderPanel produk={{ id: p.id, nama: p.nama, harga: p.harga, sisa_slot: p.sisa_slot }} varian={varian} waNomor={toko.wa} />
           <div className="flex items-center gap-2"><FavoritButton id={p.id} className="border" /><ShareButton judul={p.nama} /></div>
         </div>
       </article>
       <TanyaAI produkId={p.id} />
       <section className="space-y-3">
-        <h2 className="text-lg font-bold">Ulasan kualitas barang {ulasan.daftar.length > 0 && `(⭐ ${ulasan.rata.toFixed(1)})`}</h2>
+        <h2 className="text-lg font-bold">Ulasan kualitas barang {ulasan.daftar.length > 0 && `(${ulasan.rata.toFixed(1)} dari 5)`}</h2>
         {ulasan.daftar.length === 0 ? <p className="text-sm text-gray-500">Belum ada ulasan.</p> : (
           <ul className="space-y-2">{ulasan.daftar.map((u) => (
-            <li key={u.id} className="rounded-xl border bg-white p-3 text-sm"><p className="font-semibold">{u.nama} <span className="text-amber-500">{"★".repeat(u.rating)}</span></p><p className="whitespace-pre-line text-gray-700">{u.komentar}</p></li>
+            <li key={u.id} className="rounded-xl border bg-white p-3 text-sm"><p className="font-semibold">{u.nama} <Bintang n={u.rating} /></p><p className="whitespace-pre-line text-gray-700">{u.komentar}</p></li>
           ))}</ul>
         )}
         <FormUlasan produkId={p.id} />

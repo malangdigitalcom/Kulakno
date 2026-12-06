@@ -3,6 +3,8 @@
 Panduan tampilan untuk Agent dan manusia. Bagian 1 sampai 7 dirangkum dan dicocokkan dengan kode repo (commit `e5820da`: `app/globals.css`, `app/layout.js`, `app/page.js`, `components/*`). Bagian 8 adalah rancangan halaman baru yang **belum ada** di repo.
 Dokumen terkait: [AGENTS.md](AGENTS.md) · [PRD.md](PRD.md) · [user-stories.md](user-stories.md)
 
+> **Pembaruan tampilan (gaya LokalHPP).** Palet `gray-*` dan `emerald-*` kini dipetakan ulang di `app/globals.css` (`@theme`) ke `stone-*` dan emerald tua (`emerald-600` tampil sebagai `emerald-800`, `emerald-700` sebagai `emerald-900`), jadi nama kelas di komponen tidak berubah. Font: DM Sans (isi), Plus Jakarta Sans (judul, `font-display`), JetBrains Mono (harga/angka, `font-mono`), dimuat lewat `next/font` (di-host sendiri, CSP tidak berubah). Ikon: tanpa emoji; pakai komponen `components/Ikon.jsx` (SVG garis, `<Ikon nama="keranjang" />`, rating lewat `<Bintang n={..} />`), jadi aturan "ikon = emoji" di bawah sudah digantikan. Latar `#F9F8F6`, kartu `rounded-xl border border-gray-200` tanpa bayangan, header menempel dengan blur (`.header-kaca`), beranda memakai foto di `public/images/`. Bagian 2 dan 3 di bawah yang menyebut warna/font lama dan gradasi hero sudah digantikan oleh catatan ini.
+
 **Aturan utama:** ikuti pola yang sudah ada. Jangan menambah pustaka UI atau gaya baru. Hanya utilitas Tailwind (v4) dan kelas di `app/globals.css`.
 
 ## 1. Gaya dan nada
