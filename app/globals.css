@@ -1,46 +1,56 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* ===== Token desain MarketNest untuk Kulakno ===== */
+/* Gaya LokalHPP: palet stone hangat, emerald tua sebagai aksi utama.
+   Seluruh kelas gray-* dan emerald-* yang sudah dipakai di komponen otomatis ikut berubah. */
 @theme inline {
-  --color-primary: #C2410C;
-  --color-primary-hover: #9A3412;
-  --color-primary-active: #7C2D12;
-  --color-secondary: #D4A373;
-  --color-tertiary: #365314;
-  --color-cream: #FFFBF5;
-  --color-sand: #FDF6EC;
-  --color-line: #E7E5E4;
-  --color-line-strong: #D6D3D1;
-  --color-ink: #1C1917;
-  --color-muted: #57534E;
-  --color-faint: #A8A29E;
-  --color-success: #22C55E;
-  --color-warning: #F59E0B;
-  --color-error: #DC2626;
-  --color-info: #3B82F6;
-
-  --font-heading: var(--font-lora), Georgia, serif;
-  --font-sans: var(--font-open-sans), system-ui, sans-serif;
-  --font-mono: var(--font-source-code), ui-monospace, monospace;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+@theme {
+  --color-gray-50: var(--color-stone-50);
+  --color-gray-100: var(--color-stone-100);
+  --color-gray-200: var(--color-stone-200);
+  --color-gray-300: var(--color-stone-300);
+  --color-gray-400: var(--color-stone-400);
+  --color-gray-500: var(--color-stone-500);
+  --color-gray-600: var(--color-stone-600);
+  --color-gray-700: var(--color-stone-700);
+  --color-gray-800: var(--color-stone-800);
+  --color-gray-900: var(--color-stone-900);
+  --color-emerald-600: var(--color-emerald-800);
+  --color-emerald-700: var(--color-emerald-900);
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-  body {
-    background: var(--color-cream);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.6;
-  }
-  /* Gaya datar: tidak ada bayangan, kedalaman lewat border */
-  :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgb(194 65 12 / 0.2);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-  }
-}
+/* Catatan: @theme inline tidak membuat variabel --font-sans/--font-display di :root,
+   jadi aturan di bawah memakai variabel next/font (--font-dm-sans, --font-jakarta) langsung. */
+body { background: #F9F8F6; color: #1c1917; font-family: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, .font-display { font-family: var(--font-jakarta), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
+:focus-visible { outline: 2px solid var(--color-emerald-800); outline-offset: 2px; }
+
+/* US-25: mode gelap — warna dasar dibalik lewat kelas .dark pada <html>, kontras teks dijaga */
+.dark body { background: #171412; color: #e7e5e4; }
+.dark :focus-visible { outline-color: #6ee7b7; }
+.dark .bg-white { background-color: #1f1b19; }
+.dark .bg-gray-50 { background-color: #292524; }
+.dark .bg-emerald-50 { background-color: #064e3b; }
+.dark .bg-red-50 { background-color: #450a0a; }
+.dark .bg-green-50 { background-color: #052e16; }
+.dark .border, .dark .border-gray-200, .dark .border-t, .dark .border-b { border-color: #3a3532; }
+.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700 { color: #f5f5f4; }
+.dark .text-gray-600, .dark .text-gray-500 { color: #a8a29e; }
+.dark .text-emerald-700, .dark .text-emerald-800, .dark .text-emerald-900 { color: #6ee7b7; }
+.dark .text-red-700, .dark .text-red-600 { color: #fca5a5; }
+.dark .text-green-700 { color: #86efac; }
+.dark input, .dark select, .dark textarea { background-color: #292524; color: #f5f5f4; border-color: #57534e; }
+.dark .hover\:bg-gray-50:hover { background-color: #292524; }
+.skeleton { animation: pulse 1.5s ease-in-out infinite; background: #e7e5e4; border-radius: 0.5rem; }
+.dark .skeleton { background: #3a3532; }
+@keyframes pulse { 50% { opacity: .5; } }
+
+/* Header menempel di atas (gaya LokalHPP) */
+.header-kaca { background: rgb(249 248 246 / .95); backdrop-filter: blur(8px); }
+.dark .header-kaca { background: rgb(23 20 18 / .95); }
+.dark .bg-gray-200 { background-color: #3a3532; }
+.dark .hover\:text-gray-900:hover { color: #f5f5f4; }
