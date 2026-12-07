@@ -2,6 +2,7 @@ import Link from "next/link";
 import Foto from "@/components/Foto";
 import FavoritButton from "@/components/FavoritButton";
 import BandingkanButton from "@/components/BandingkanButton";
+import BatasPO from "@/components/BatasPO";
 import { rupiah } from "@/lib/format";
 
 export default function ProdukCard({ p }) {
@@ -32,6 +33,7 @@ export default function ProdukCard({ p }) {
           </div>
         )}
         {!(p.slot_total > 0) && !habis && <p className="text-xs text-gray-500">Sisa {p.sisa_slot} slot</p>}
+        <BatasPO batas={p.batas_po} className="pt-1" />
         <div className="pt-1"><BandingkanButton id={p.id} /></div>
       </div>
       <FavoritButton id={p.id} className="absolute right-2 top-2" />
