@@ -24,6 +24,7 @@ const KEUNGGULAN = [
 const FAQ = [
   ["Apa itu buying group?", "Sekelompok UMKM yang membeli dalam jumlah besar bersama-sama. Tiap UMKM mengambil sebagian kuota (slot), sehingga semua mendapat harga grosir."],
   ["Apakah bayar penuh di aplikasi?", "Tidak. Di aplikasi hanya DP (simulasi). Sisa pembayaran dilunasi saat COD di luar aplikasi."],
+  ["Bagaimana kalau kuota PO tidak penuh sampai batas waktu?", "Slot Anda akan dilepas otomatis dan dana DP dikembalikan 100% tanpa potongan."],
   ["Bagaimana kalau slot habis?", "Tombol pesan dinonaktifkan. Anda bisa chat CS untuk tanya gelombang berikutnya atau request barang lain."],
 ];
 
@@ -34,7 +35,6 @@ export default async function Beranda() {
   const [{ items, total }, kategori, toko] = await Promise.all([getProdukList({ perPage: 4 }), getKategoriList(), getToko()]);
   return (
     <div className="space-y-16">
-      {/* HERO */}
       <section className="grid gap-10 pt-2 lg:grid-cols-2 lg:items-stretch">
         <div className="flex flex-col justify-between">
           <div>
@@ -54,13 +54,12 @@ export default async function Beranda() {
         </div>
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-200">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/hero-produksi.jpg" alt="Ruang produksi UMKM dengan karung bahan baku dan timbangan" className="h-full min-h-[300px] w-full object-cover" />
+          <img src="/images/hero-produksi.jpg" alt="Ruang produksi UMKM dengan karung bahan baku dan timbangan" className="h-full min-h-75 w-full object-cover" />
         </div>
       </section>
 
       <BannerBeranda />
 
-      {/* PRODUK UNGGULAN */}
       <section>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -77,11 +76,10 @@ export default async function Beranda() {
         )}
       </section>
 
-      {/* CARA KERJA */}
       <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-200 lg:col-span-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/bahan-baku.jpg" alt="Bahan baku lokal pilihan di atas meja" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+          <img src="/images/bahan-baku.jpg" alt="Bahan baku lokal pilihan di atas meja" loading="lazy" className="aspect-4/3 w-full object-cover" />
         </div>
         <div className="lg:col-span-7">
           <h2 className="text-2xl font-bold sm:text-3xl">Cara kerja Kulakno</h2>
@@ -97,7 +95,6 @@ export default async function Beranda() {
         </div>
       </section>
 
-      {/* KEUNGGULAN */}
       <section>
         <p className="text-xs font-medium text-emerald-700">Kenapa memilih Kulakno?</p>
         <h2 className="mt-1 text-2xl font-bold sm:text-3xl">Belanja bareng, hemat bareng</h2>
@@ -112,7 +109,6 @@ export default async function Beranda() {
         </div>
       </section>
 
-      {/* FAQ */}
       <section className="mx-auto max-w-3xl">
         <h2 className="mb-5 text-2xl font-bold sm:text-3xl">Pertanyaan umum</h2>
         <div className="divide-y divide-gray-200 border-y border-gray-200">
@@ -122,7 +118,6 @@ export default async function Beranda() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="flex flex-col gap-5 rounded-xl border border-gray-200 bg-emerald-50 p-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-emerald-900">Siap kulakan lebih hemat?</h2>

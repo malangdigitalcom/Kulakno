@@ -13,12 +13,10 @@ export default function Header({ nama, wa, umkm }) {
   const [buka, setBuka] = useState(false);
   const tutup = () => setBuka(false);
 
-  // Tutup menu saat pindah halaman
   useEffect(() => {
     setBuka(false);
   }, [pathname]);
 
-  // Tutup dengan tombol Esc
   useEffect(() => {
     if (!buka) return;
     const onKey = (e) => e.key === "Escape" && setBuka(false);
@@ -26,7 +24,6 @@ export default function Header({ nama, wa, umkm }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [buka]);
 
-  // Tutup otomatis kalau layar melebar ke ukuran desktop
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const onChange = (e) => e.matches && setBuka(false);
@@ -34,7 +31,6 @@ export default function Header({ nama, wa, umkm }) {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Kunci scroll halaman saat menu terbuka
   useEffect(() => {
     document.body.style.overflow = buka ? "hidden" : "";
     return () => {
@@ -42,12 +38,13 @@ export default function Header({ nama, wa, umkm }) {
     };
   }, [buka]);
 
-  // Di panel admin: header ringkas (tanpa Katalog/Favorit/Tentang/Keranjang)
   if (pathname.startsWith("/admin")) {
     return (
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/admin" className="font-display text-xl font-bold text-emerald-700">{nama} <span className="text-sm font-normal text-gray-500">Admin</span></Link>
+          <Link href="/admin" className="font-display text-xl font-bold text-emerald-700">
+            {nama} <span className="text-sm font-normal text-gray-500">Admin</span>
+          </Link>
           <ThemeToggle />
         </div>
       </header>
@@ -65,7 +62,6 @@ export default function Header({ nama, wa, umkm }) {
 
   return (
     <>
-      {/* Lapisan gelap di belakang menu mobile: ketuk untuk menutup */}
       <div
         onClick={tutup}
         aria-hidden="true"
@@ -78,7 +74,6 @@ export default function Header({ nama, wa, umkm }) {
             {nama}
           </Link>
 
-          {/* ===== Desktop (lg ke atas) ===== */}
           <nav aria-label="Menu utama" className="ml-auto hidden items-center gap-x-6 text-sm font-medium lg:flex">
             {menu.map((m) => (
               <Link
@@ -102,7 +97,6 @@ export default function Header({ nama, wa, umkm }) {
             <ThemeToggle />
           </nav>
 
-          {/* ===== Mobile & tablet: keranjang + hamburger ===== */}
           <div className="ml-auto flex items-center gap-2 lg:hidden">
             <Link
               href="/keranjang"
@@ -125,15 +119,14 @@ export default function Header({ nama, wa, umkm }) {
               className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-gray-700 transition-colors hover:bg-gray-100"
             >
               <span className="relative block h-4 w-5" aria-hidden="true">
-                <span className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 motion-reduce:transition-none ${buka ? "top-[7px] rotate-45" : "top-0"}`} />
-                <span className={`absolute left-0 top-[7px] h-0.5 w-5 rounded bg-current transition-opacity duration-200 motion-reduce:transition-none ${buka ? "opacity-0" : "opacity-100"}`} />
-                <span className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 motion-reduce:transition-none ${buka ? "top-[7px] -rotate-45" : "top-3.5"}`} />
+                <span className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 motion-reduce:transition-none ${buka ? "top-1.75 rotate-45" : "top-0"}`} />
+                <span className={`absolute left-0 top-1.75 h-0.5 w-5 rounded bg-current transition-opacity duration-200 motion-reduce:transition-none ${buka ? "opacity-0" : "opacity-100"}`} />
+                <span className={`absolute left-0 h-0.5 w-5 rounded bg-current transition-all duration-300 motion-reduce:transition-none ${buka ? "top-1.75 -rotate-45" : "top-3.5"}`} />
               </span>
             </button>
           </div>
         </div>
 
-        {/* Panel menu mobile: membuka dengan transisi halus */}
         <div
           id="menu-mobile"
           aria-hidden={!buka}
