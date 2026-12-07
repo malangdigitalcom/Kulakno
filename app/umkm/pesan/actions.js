@@ -31,7 +31,7 @@ export async function buatPesanan(_p, fd) {
   const { dp, sisa } = hitungDP(total, p.dp_persen);
   const { data, error } = await supabaseAdmin().from("pesanan_po").insert({
     kode_invoice: kodeInvoice(), umkm_id: akun.id, nama_umkm: akun.nama_umkm, produk_id: p.id, nama_produk: p.nama,
-    supplier: p.supplier, varian: namaVarian, jumlah, harga_satuan: harga, total, dp_persen: p.dp_persen, dp_nominal: dp, sisa_cod: sisa,
+    varian: namaVarian, jumlah, harga_satuan: harga, total, dp_persen: p.dp_persen, dp_nominal: dp, sisa_cod: sisa,
     status_dp: "menunggu", catatan_cod: CATATAN_COD,
   }).select("id").single();
   if (error) return { error: "Gagal membuat pesanan. Coba lagi." };

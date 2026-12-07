@@ -157,10 +157,12 @@ export default async function AkunUmkm() {
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-3 text-xs">
                     <span className="text-gray-500">{p.catatan_cod}</span>
                     <div className="flex flex-wrap items-center gap-2">
-                      {p.produk_id && (
-                        <Link href={`/umkm/pesan?produk=${p.produk_id}&jumlah=${p.jumlah}`} className="rounded-lg border border-emerald-700 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-50">
-                          Pesan Ulang
-                        </Link>
+                      {prod && prod.sisa_slot > 0 && (!prod.batas_po || new Date(prod.batas_po) > sekarang) && (
+                      <Link href={`/umkm/pesan?produk=${p.produk_id}&jumlah=${p.jumlah}`}
+                      className="rounded-lg border border-emerald-700 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-50"
+                      >
+                      Pesan Ulang
+                 </Link>
                       )}
                       {p.status_dp === "sukses" && (
                         <Link href={`/umkm/bill/${p.id}`} className="rounded-lg border border-gray-200 px-3.5 py-1.5 font-medium text-gray-700 hover:bg-gray-50">

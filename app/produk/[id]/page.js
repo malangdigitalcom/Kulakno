@@ -54,7 +54,6 @@ export default async function DetailProduk({ params }) {
             {coret && <span className="ml-2 text-base font-normal text-gray-400 line-through">{rupiah(p.harga_normal)}</span>}
           </p>
           {ulasan.daftar.length > 0 && <p className="flex items-center gap-1.5 text-sm"><Ikon nama="bintang" isi className="h-4 w-4 text-amber-500" />{ulasan.rata.toFixed(1)} ({ulasan.daftar.length} ulasan)</p>}
-          <p className="text-sm text-gray-500">Supplier: {p.supplier || "-"} · DP {p.dp_persen}% · pelunasan sisa via COD di luar aplikasi</p>
           <p className="whitespace-pre-line text-gray-700">{p.deskripsi || "Belum ada deskripsi."}</p>
           <OrderPanel produk={{ id: p.id, nama: p.nama, harga: p.harga, sisa_slot: p.sisa_slot }} varian={varian} waNomor={toko.wa} />
           <div className="flex items-center gap-2"><FavoritButton id={p.id} className="border" /><ShareButton judul={p.nama} /></div>

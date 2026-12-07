@@ -29,7 +29,6 @@ export default async function PesanSlot({ searchParams }) {
       <h1 className="text-xl font-bold">Konfirmasi Pesanan Slot PO</h1>
       <dl className="space-y-1 rounded-xl border bg-white p-4 text-sm">
         <div className="flex justify-between"><dt>Item</dt><dd className="font-medium">{p.nama}{varian && ` (${varian.nama})`}</dd></div>
-        <div className="flex justify-between"><dt>Supplier</dt><dd>{p.supplier || "-"}</dd></div>
         <div className="flex justify-between"><dt>Harga / slot</dt><dd>{rupiah(harga)}</dd></div>
         <div className="flex justify-between"><dt>Jumlah slot</dt><dd>{jumlah} (sisa {p.sisa_slot})</dd></div>
         <div className="flex justify-between border-t pt-1 font-bold"><dt>Total</dt><dd>{rupiah(total)}</dd></div>
