@@ -20,7 +20,6 @@ export default async function Bill({ params }) {
   const baris = [
     ["No. Invoice (simulasi)", p.kode_invoice], ["Tanggal/waktu bayar", new Date(p.dibayar_at ?? p.created_at).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })],
     ["ID UMKM", p.umkm_id], ["Nama UMKM", p.nama_umkm], ["Pesan apa", `${p.nama_produk}${p.varian ? ` (${p.varian})` : ""}`], ["Jumlah (slot)", p.jumlah],
-    ["Supplier siapa", p.supplier || "-"], ["Harga / slot", rupiah(p.harga_satuan)], ["Total harga", rupiah(p.total)],
     [`DP terbayar (${p.dp_persen}%)`, rupiah(p.dp_nominal)], ["Sisa tagihan (COD)", rupiah(p.sisa_cod)], ["Metode bayar", METODE.find((m) => m.id === p.metode)?.label ?? "-"],
   ];
   return (

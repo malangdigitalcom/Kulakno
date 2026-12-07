@@ -23,7 +23,7 @@ export default async function AkunUmkm() {
 
   const { data } = await admin
     .from("pesanan_po")
-    .select("id, kode_invoice, produk_id, nama_produk, supplier, varian, jumlah, total, dp_persen, dp_nominal, sisa_cod, status_dp, catatan_cod, created_at")
+    .select("id, kode_invoice, produk_id, nama_produk, varian, jumlah, total, dp_persen, dp_nominal, sisa_cod, status_dp, catatan_cod, created_at")
     .eq("umkm_id", akun.id)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -124,7 +124,6 @@ export default async function AkunUmkm() {
                         {p.nama_produk}
                         {p.varian ? <span className="ml-1.5 text-xs font-normal text-gray-500">({p.varian})</span> : null}
                       </h3>
-                      {p.supplier && <p className="text-xs text-gray-500">Supplier: {p.supplier}</p>}
                     </div>
 
                     <div>
