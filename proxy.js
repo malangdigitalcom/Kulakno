@@ -9,7 +9,8 @@ function buatCsp(nonce) {
   return [
     "default-src 'self'",
     // 'unsafe-eval' hanya di dev: React/Turbopack memakai eval() untuk debugging.
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    // 'self' sengaja tidak dipasang: diabaikan browser modern karena ada 'strict-dynamic'.
+    `script-src 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
