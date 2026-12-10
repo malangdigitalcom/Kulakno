@@ -4,9 +4,14 @@ export const metadata = { title: "Ganti Password — Admin Kulakno" };
 
 export default function HalamanPassword() {
   return (
-    <div className="max-w-md rounded-xl border bg-white p-6">
-      <h1 className="mb-4 text-xl font-bold">Ganti Password</h1>
-      <FormPassword />
+    <div className="max-w-md space-y-4">
+      <div>
+        <p className="text-xs font-medium text-emerald-700">Keamanan akun</p>
+        <h1 className="mt-0.5 text-2xl font-bold text-gray-900">Ganti Password</h1>
+      </div>
+      <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
+        <FormPassword />
+      </div>
     </div>
   );
 }

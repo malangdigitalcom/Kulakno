@@ -2,9 +2,16 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { rupiah } from "@/lib/format";
 import { STATUS_LABEL } from "@/lib/po";
+import Ikon from "@/components/Ikon";
 
 export const metadata = { title: "Pesanan PO — Admin Kulakno" };
 const FILTER = ["sukses", "menunggu", "gagal", "batal", "semua"];
+
+function badgeStatus(status) {
+  if (status === "sukses") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+  if (status === "gagal" || status === "batal") return "bg-red-50 text-red-700 border-red-200";
+  return "bg-gray-50 text-gray-700 border-gray-200";
+}
 
 // US-54: rekap pesanan PO masuk; DP sukses langsung muncul. Pelunasan COD terjadi di luar aplikasi.
 export default async function Pesanan({ searchParams }) {
@@ -35,58 +42,131 @@ export default async function Pesanan({ searchParams }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-xl font-bold">Pesanan PO Masuk</h1>
-        <a href="/admin/ekspor" className="rounded-lg border px-4 py-2 text-sm">⬇ Ekspor CSV</a>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-medium text-emerald-700">Rekap buying group</p>
+          <h1 className="mt-0.5 text-2xl font-bold text-gray-900">Pesanan PO Masuk</h1>
+        </div>
+        <a
+          href="/admin/ekspor"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50 sm:justify-start"
+        >
+          <Ikon nama="unduh" className="h-4 w-4" />
+          <span>Ekspor CSV</span>
+        </a>
       </div>
-      <div className="flex flex-wrap gap-2 text-sm">
+
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
         {FILTER.map((x) => (
           <Link
             key={x}
             href={`/admin/pesanan?status=${x}`}
-            className={`rounded-full border px-3 py-1 ${f === x ? "bg-emerald-600 text-white" : ""}`}
+            className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              f === x
+                ? "border-emerald-600 bg-emerald-600 text-white"
+                : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+            }`}
           >
             {x === "semua" ? "Semua" : STATUS_LABEL[x]}
           </Link>
         ))}
       </div>
-      <p className="rounded bg-amber-50 p-2 text-sm text-amber-900">
-        Sisa pembayaran diselesaikan melalui <b>COD di luar aplikasi</b> — aplikasi tidak memproses pelunasan maupun akuntansi.
+
+      <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+        Sisa pembayaran diselesaikan melalui <strong className="text-gray-900">COD di luar aplikasi</strong> — aplikasi tidak memproses pelunasan maupun akuntansi.
       </p>
-      <div className="overflow-x-auto rounded-xl border bg-white">
+
+      {/* Tampilan kartu untuk mobile */}
+      <div className="space-y-3 md:hidden">
+        {rows.map((p) => {
+          const namaSupplier = p.supplier || supplierByProdukId[p.produk_id] || "-";
+          return (
+            <article key={p.id} className="space-y-3 rounded-xl border border-gray-200 bg-white p-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold text-gray-900">{p.nama_umkm}</h2>
+                  <p className="font-mono text-xs text-gray-500">ID: {p.umkm_id.slice(0, 8)}…</p>
+                </div>
+                <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${badgeStatus(p.status_dp)}`}>
+                  {STATUS_LABEL[p.status_dp]}
+                </span>
+              </div>
+
+              <div className="space-y-1 text-sm">
+                <p className="font-medium text-gray-900">
+                  {p.nama_produk}{p.varian && <span className="text-gray-600"> ({p.varian})</span>}
+                </p>
+                <p className="text-xs text-gray-600">
+                  Jumlah: <span className="font-mono font-semibold text-gray-900">{p.jumlah}</span> · Supplier: {namaSupplier}
+                </p>
+              </div>
+
+              <dl className="grid grid-cols-3 gap-2 rounded-lg bg-gray-50 p-2.5 text-xs">
+                <div>
+                  <dt className="text-gray-500">Total</dt>
+                  <dd className="mt-0.5 font-mono font-semibold tabular-nums text-gray-900">{rupiah(p.total)}</dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">DP</dt>
+                  <dd className="mt-0.5 font-mono font-semibold tabular-nums text-emerald-700">{rupiah(p.dp_nominal)}</dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">Sisa COD</dt>
+                  <dd className="mt-0.5 font-mono font-semibold tabular-nums text-gray-900">{rupiah(p.sisa_cod)}</dd>
+                </div>
+              </dl>
+
+              <p className="text-xs text-gray-500">{new Date(p.created_at).toLocaleString("id-ID")}</p>
+            </article>
+          );
+        })}
+        {rows.length === 0 && (
+          <div className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+            Belum ada pesanan pada filter ini.
+          </div>
+        )}
+      </div>
+
+      {/* Tampilan tabel untuk tablet/desktop */}
+      <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white md:block">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50">
+          <thead className="bg-gray-50 text-xs font-semibold text-gray-600">
             <tr>
-              {["ID UMKM", "Nama UMKM", "Pesan apa", "Jumlah", "Supplier siapa", "Total", "DP", "Sisa COD", "Status DP", "Waktu"].map((h) => (
-                <th key={h} className="p-2">{h}</th>
+              {["ID UMKM", "Nama UMKM", "Pesan apa", "Jumlah", "Supplier", "Total", "DP", "Sisa COD", "Status DP", "Waktu"].map((h) => (
+                <th key={h} className="px-3 py-3">{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {rows.map((p) => {
               const namaSupplier = p.supplier || supplierByProdukId[p.produk_id] || "-";
               return (
-                <tr key={p.id} className="border-t align-top">
-                  <td className="p-2 font-mono text-xs">{p.umkm_id.slice(0, 8)}…</td>
-                  <td className="p-2">{p.nama_umkm}</td>
-                  <td className="p-2">{p.nama_produk}{p.varian && ` (${p.varian})`}</td>
-                  <td className="p-2">{p.jumlah}</td>
-                  <td className="p-2">{namaSupplier}</td>
-                  <td className="p-2">{rupiah(p.total)}</td>
-                  <td className="p-2">{rupiah(p.dp_nominal)}</td>
-                  <td className="p-2">
-                    {rupiah(p.sisa_cod)}<br />
+                <tr key={p.id} className="align-top transition-colors hover:bg-gray-50">
+                  <td className="px-3 py-3 font-mono text-xs text-gray-500">{p.umkm_id.slice(0, 8)}…</td>
+                  <td className="px-3 py-3 font-medium text-gray-900">{p.nama_umkm}</td>
+                  <td className="px-3 py-3 text-gray-800">{p.nama_produk}{p.varian && ` (${p.varian})`}</td>
+                  <td className="px-3 py-3 font-mono tabular-nums text-gray-900">{p.jumlah}</td>
+                  <td className="px-3 py-3 text-gray-600">{namaSupplier}</td>
+                  <td className="px-3 py-3 font-mono tabular-nums text-gray-900">{rupiah(p.total)}</td>
+                  <td className="px-3 py-3 font-mono font-medium tabular-nums text-emerald-700">{rupiah(p.dp_nominal)}</td>
+                  <td className="px-3 py-3">
+                    <span className="font-mono tabular-nums text-gray-900">{rupiah(p.sisa_cod)}</span>
+                    <br />
                     <span className="text-xs text-gray-500">COD luar app</span>
                   </td>
-                  <td className="p-2">{STATUS_LABEL[p.status_dp]}</td>
-                  <td className="p-2">{new Date(p.created_at).toLocaleString("id-ID")}</td>
+                  <td className="px-3 py-3">
+                    <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${badgeStatus(p.status_dp)}`}>
+                      {STATUS_LABEL[p.status_dp]}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 text-xs text-gray-600">{new Date(p.created_at).toLocaleString("id-ID")}</td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={10} className="p-6 text-center text-gray-500">Belum ada pesanan pada filter ini.</td>
+                <td colSpan={10} className="p-8 text-center text-gray-500">Belum ada pesanan pada filter ini.</td>
               </tr>
             )}
           </tbody>

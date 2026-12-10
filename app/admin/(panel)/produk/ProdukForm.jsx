@@ -12,7 +12,7 @@ function Field({ label, error, children }) {
     </label>
   );
 }
-const input = "w-full rounded-lg border px-3 py-2";
+const input = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-800";
 
 export default function ProdukForm({ awal, kategori }) {
   const [state, action, pending] = useActionState(simpanProduk, null);
@@ -35,7 +35,7 @@ export default function ProdukForm({ awal, kategori }) {
   }
 
   return (
-    <form action={action} className="grid max-w-2xl gap-4 rounded-xl border bg-white p-5">
+    <form action={action} className="grid max-w-2xl gap-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
       {awal.id && <input type="hidden" name="id" value={awal.id} />}
       {e._form && <p role="alert" className="rounded bg-red-50 p-2 text-sm text-red-700">{e._form}</p>}
       <Field label="Nama produk" error={e.nama}><input name="nama" value={nama} onChange={(x) => setNama(x.target.value)} className={input} /></Field>
@@ -45,7 +45,7 @@ export default function ProdukForm({ awal, kategori }) {
           {kategori.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
         </select>
       </Field>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Harga grosir / slot (Rp)" error={e.harga}><input name="harga" inputMode="numeric" defaultValue={v.harga} className={input} /></Field>
         <Field label="Harga eceran/normal (opsional)" error={e.harga_normal}><input name="harga_normal" inputMode="numeric" defaultValue={v.harga_normal} className={input} /></Field>
         <Field label="Total slot" error={e.slot_total}><input name="slot_total" inputMode="numeric" defaultValue={v.slot_total} className={input} /></Field>
@@ -63,13 +63,13 @@ export default function ProdukForm({ awal, kategori }) {
         <Field label="Deskripsi" error={e.deskripsi}>
           <textarea name="deskripsi" rows={4} value={deskripsi} onChange={(x) => setDeskripsi(x.target.value)} className={input} />
         </Field>
-        <button type="button" onClick={generate} disabled={aiBusy} className="mt-2 rounded border border-emerald-600 px-3 py-1 text-sm text-emerald-700 disabled:opacity-50">
+        <button type="button" onClick={generate} disabled={aiBusy} className="mt-2 inline-flex min-h-9 items-center rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 transition-colors hover:bg-gray-50 disabled:opacity-50">
           {aiBusy ? "AI menulis..." : "Buat deskripsi dengan AI"}
         </button>
         {aiMsg && <p role="alert" className="mt-1 text-xs text-red-600">{aiMsg}</p>}
       </div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={v.aktif ?? true} /> Aktif (tampil di katalog)</label>
-      <button disabled={pending} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white disabled:opacity-60">{pending ? "Menyimpan..." : "Simpan"}</button>
+      <button disabled={pending} className="min-h-11 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60">{pending ? "Menyimpan..." : "Simpan"}</button>
     </form>
   );
 }

@@ -40,12 +40,22 @@ export default function Header({ nama, wa, umkm }) {
 
   if (pathname.startsWith("/admin")) {
     return (
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/admin" className="font-display text-xl font-bold text-emerald-700">
-            {nama} <span className="text-sm font-normal text-gray-500">Admin</span>
+      <header className="header-kaca sticky top-0 z-30 border-b border-gray-200">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/admin" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-gray-900">
+            <span>{nama}</span>
+            <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-sans text-xs font-medium text-emerald-700">Admin</span>
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900"
+            >
+              <Ikon nama="toko" className="h-4 w-4" />
+              <span className="hidden sm:inline">Lihat Toko</span>
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
     );
