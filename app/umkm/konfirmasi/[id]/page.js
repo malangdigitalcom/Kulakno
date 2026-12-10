@@ -135,10 +135,16 @@ export default async function KonfirmasiCod({ params, searchParams }) {
       ) : (
         <FormKonfirmasiCod
           id={p.id}
+          namaUmkm={akun.nama_umkm}
           kodeInvoice={p.kode_invoice}
           sisaCod={p.sisa_cod}
-          kodePrefill={kodeParam}
-          cocokPrefill={cocokPrefill}
+          terverifikasiAwal={cocokPrefill}
+          kodeAwal={cocokPrefill ? kodeParam : ""}
+          pesanErrorAwal={
+            kodeParam && !cocokPrefill
+              ? "Kode barcode dari URL tidak cocok dengan Surat Jalan pesanan ini."
+              : ""
+          }
         />
       )}
     </div>

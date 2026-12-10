@@ -136,6 +136,112 @@ export async function simpanAlamatUmkm(_p, fd) {
   return { sukses: "Alamat dan tag Google Maps berhasil disimpan.", values: cek.values };
 }
 
+// Verifikasi hasil scan QR/barcode surat jalan sebelum membuka simulasi pembayaran COD
+export async function verifikasiBarcodePesanan(expectedOrderId, rawScan) {
+  const { akun } = await requireUmkm("/umkm");
+  if (!UUID_RE.test(String(expectedOrderId || ""))) {
+    return { cocok: false, error: "ID pesanan tidak valid." };
+  }
+  const teksScan = String(rawScan || "").trim();
+  if (!teksScan) {
+    return { cocok: false, error: "Barcode atau kode konfirmasi kosong." };
+  }
+
+  if (!(await batasiDb(`scan:${akun.id}`, 30, 10 * 60_000))) {
+    return { cocok: false, error: "Terlalu banyak percobaan scan. Coba lagi nanti." };
+  }
+
+  let scannedOrderId = null;
+  let scannedKode = teksScan.toUpperCase();
+
+  // Jika hasil scan berbentuk URL QR Surat Jalan (/umkm/konfirmasi/<id>?kode=...)
+  if (/^https?:\/\//i.test(teksScan) || teksScan.startsWith("/")) {
+    try {
+      const u = new URL(teksScan, "https://kulakno.local");
+      const m = u.pathname.match(/\/umkm\/konfirmasi\/([0-9a-f-]{36})/i);
+      if (!m) {
+        return { cocok: false, error: "QR Code bukan format Surat Jalan Kulakno yang valid." };
+      }
+      scannedOrderId = m[1];
+      scannedKode = String(u.searchParams.get("kode") || "").trim().toUpperCase();
+    } catch {
+      return { cocok: false, error: "Format QR Code tidak dikenali." };
+    }
+  }
+
+  const db = supabaseAdmin();
+
+  if (scannedOrderId && scannedOrderId !== expectedOrderId) {
+    const { data: lain } = await db
+      .from("pesanan_po")
+      .select("umkm_id")
+      .eq("id", scannedOrderId)
+      .maybeSingle();
+    if (lain && lain.umkm_id !== akun.id) {
+      return {
+        cocok: false,
+        error: `Barcode ini milik akun UMKM lain, tidak cocok dengan akun ${akun.nama_umkm}.`,
+      };
+    }
+    return {
+      cocok: false,
+      error: "Barcode ini milik pesanan lain, bukan pesanan yang sedang Anda konfirmasi.",
+    };
+  }
+
+  const { data: pesanan, error: errBaca } = await db
+    .from("pesanan_po")
+    .select("*")
+    .eq("id", expectedOrderId)
+    .maybeSingle();
+
+  if (errBaca || !pesanan) {
+    return { cocok: false, error: "Pesanan tidak ditemukan." };
+  }
+  if (pesanan.umkm_id !== akun.id) {
+    return {
+      cocok: false,
+      error: `Pesanan ini bukan milik akun UMKM Anda (${akun.nama_umkm}).`,
+    };
+  }
+  if (pesanan.status_dp !== "sukses") {
+    return { cocok: false, error: "Pesanan belum berstatus DP sukses." };
+  }
+  if (pesanan.cod_lunas || pesanan.status_kirim === "diterima") {
+    return { cocok: false, error: "Pesanan ini sudah selesai diterima dan dilunasi." };
+  }
+  if (pesanan.status_kirim !== "dikirim") {
+    return { cocok: false, error: "Pesanan belum berstatus Dikirim oleh koordinator." };
+  }
+
+  if (pesanan.produk_id) {
+    const { data: prod } = await db
+      .from("produk")
+      .select("batas_po, sisa_slot")
+      .eq("id", pesanan.produk_id)
+      .maybeSingle();
+    if (isKuotaGagal(prod, pesanan.status_dp)) {
+      return { cocok: false, error: "PO gagal memenuhi kuota; pesanan masuk alur refund DP." };
+    }
+  }
+
+  const kodeAsli = String(pesanan.kode_konfirmasi || "").trim().toUpperCase();
+  if (!kodeAsli) {
+    return {
+      cocok: false,
+      error: "Barcode Surat Jalan belum diterbitkan oleh koordinator.",
+    };
+  }
+  if (!scannedKode || scannedKode !== kodeAsli) {
+    return {
+      cocok: false,
+      error: "Kode barcode tidak cocok dengan Surat Jalan pesanan ini. Tidak dapat masuk ke simulasi pembayaran.",
+    };
+  }
+
+  return { cocok: true, kode: kodeAsli };
+}
+
 // Konfirmasi terima barang & simulasi pelunasan COD lewat barcode / kode surat jalan
 export async function lunasiDanTerimaPesanan(_p, fd) {
   const { akun } = await requireUmkm("/umkm");
