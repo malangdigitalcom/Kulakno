@@ -3,12 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { UUID_RE } from "@/lib/format";
-import {
-  buatTokenSupplier,
-  isKuotaGagal,
-  kodePoSupplier,
-  METODE_SUPPLIER,
-} from "@/lib/po";
+import { isKuotaGagal, kodePoSupplier, METODE_SUPPLIER } from "@/lib/po";
 import { batasiDb } from "@/lib/ratelimit";
 import { catatLog } from "@/lib/log";
 
@@ -20,7 +15,6 @@ export async function buatDanBayarPoSupplier(_prev, fd) {
 
   const produkId = String(fd.get("produk_id") || "");
   const metode = String(fd.get("metode") || "");
-  const catatan = String(fd.get("catatan") || "").trim().slice(0, 160);
 
   if (!UUID_RE.test(produkId)) return { error: "Produk tidak valid." };
   if (!METODE_SUPPLIER.some((m) => m.id === metode)) {
@@ -38,13 +32,18 @@ export async function buatDanBayarPoSupplier(_prev, fd) {
   if (!prod.supplier_id) {
     return { error: "Produk belum ditautkan ke akun supplier." };
   }
+  if (Number(prod.sisa_slot) > 0) {
+    return {
+      error: `Slot belum terpenuhi (sisa ${prod.sisa_slot}/${prod.slot_total}). Pembayaran ke supplier dilakukan sekaligus setelah semua slot penuh.`,
+    };
+  }
   if (isKuotaGagal(prod, "sukses")) {
-    return { error: "PO ini gagal memenuhi kuota sampai batas waktu. Proses refund DP ke UMKM, bukan bayar supplier." };
+    return { error: "PO gagal memenuhi kuota sampai batas waktu. Proses refund DP ke UMKM, bukan bayar supplier." };
   }
 
   const { data: sup } = await db
     .from("supplier_akun")
-    .select("id, nama_supplier, aktif")
+    .select("id, nama_supplier")
     .eq("id", prod.supplier_id)
     .maybeSingle();
   if (!sup) return { error: "Akun supplier tidak ditemukan." };
@@ -66,15 +65,15 @@ export async function buatDanBayarPoSupplier(_prev, fd) {
 
   const list = pesananEligible ?? [];
   if (list.length === 0) {
-    return { error: "Semua pesanan DP sukses untuk produk ini sudah dibuatkan PO supplier." };
+    return { error: "Semua pesanan DP sukses untuk produk ini sudah dibayarkan ke supplier." };
   }
 
   const totalSlot = list.reduce((s, r) => s + Number(r.jumlah || 0), 0);
   const nominalPo = list.reduce((s, r) => s + Number(r.total || 0), 0);
   if (totalSlot <= 0) return { error: "Jumlah slot tidak valid." };
 
+  const nowIso = new Date().toISOString();
   const kodePo = kodePoSupplier();
-  const token = buatTokenSupplier();
 
   const { data: created, error: insErr } = await db
     .from("po_supplier")
@@ -86,10 +85,11 @@ export async function buatDanBayarPoSupplier(_prev, fd) {
       total_slot: totalSlot,
       nominal_po: nominalPo,
       metode_bayar: metode,
-      status: "dibayar",
-      token_konfirmasi: token,
-      dibayar_at: new Date().toISOString(),
-      catatan,
+      status: "selesai",
+      token_konfirmasi: null,
+      dibayar_at: nowIso,
+      selesai_at: nowIso,
+      catatan: "",
     })
     .select("id")
     .single();
@@ -98,7 +98,7 @@ export async function buatDanBayarPoSupplier(_prev, fd) {
     return {
       error: insErr?.code === "42P01"
         ? "Tabel po_supplier belum ada. Jalankan supabase/13-po-supplier.sql di Supabase."
-        : "Gagal membuat PO supplier.",
+        : "Gagal menyimpan pembayaran PO supplier.",
     };
   }
 
@@ -112,7 +112,7 @@ export async function buatDanBayarPoSupplier(_prev, fd) {
 
   if (updErr || !updatedRows || updatedRows.length === 0) {
     await db.from("po_supplier").delete().eq("id", created.id);
-    return { error: "Pesanan sudah diproses permintaan lain. Muat ulang halaman." };
+    return { error: "Pesanan sudah dibayar permintaan lain. Muat ulang halaman." };
   }
 
   await catatLog(db, admin, "bayar po supplier", `${kodePo} · ${sup.nama_supplier} (${totalSlot} slot)`);
@@ -120,37 +120,7 @@ export async function buatDanBayarPoSupplier(_prev, fd) {
   revalidatePath("/admin");
   revalidatePath("/supplier/pembayaran");
   revalidatePath("/supplier/pesanan");
-  return { sukses: true, kodePo, token };
-}
-
-export async function batalkanPoSupplier(_prev, fd) {
-  const admin = await requireAdmin();
-  const id = String(fd.get("id") || "");
-  if (!UUID_RE.test(id)) return { error: "ID PO supplier tidak valid." };
-
-  const db = supabaseAdmin();
-  const { data: row } = await db
-    .from("po_supplier")
-    .select("id, kode_po, status")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (!row) return { error: "PO supplier tidak ditemukan." };
-  if (row.status === "selesai") {
-    return { error: "PO yang sudah dikonfirmasi selesai oleh supplier tidak dapat dibatalkan." };
-  }
-  if (row.status === "batal") return { error: "PO sudah dibatalkan." };
-
-  await db.from("pesanan_po").update({ po_supplier_id: null }).eq("po_supplier_id", id);
-  await db
-    .from("po_supplier")
-    .update({ status: "batal", token_konfirmasi: null })
-    .eq("id", id);
-
-  await catatLog(db, admin, "batal po supplier", row.kode_po);
-  revalidatePath("/admin/po-supplier");
-  revalidatePath("/supplier/pembayaran");
-  return { sukses: true };
+  return { sukses: true, kodePo };
 }
 
 export async function tautkanSupplierProduk(_prev, fd) {
@@ -158,7 +128,7 @@ export async function tautkanSupplierProduk(_prev, fd) {
   const produkId = String(fd.get("produk_id") || "");
   const supplierId = String(fd.get("supplier_id") || "");
   if (!UUID_RE.test(produkId) || !UUID_RE.test(supplierId)) {
-    return { error: "Pilih produk dan supplier yang valid." };
+    return { error: "Pilih akun supplier yang valid." };
   }
 
   const db = supabaseAdmin();

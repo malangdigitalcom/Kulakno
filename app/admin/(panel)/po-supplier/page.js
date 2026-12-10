@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { rupiah } from "@/lib/format";
 import { isKuotaGagal, METODE_SUPPLIER } from "@/lib/po";
 import Ikon from "@/components/Ikon";
-import { FormBatalPo, FormBuatBayarPo, FormTautkanSupplier, SalinTokenAdmin } from "./FormBayarSupplier";
+import { FormBuatBayarPo, FormTautkanSupplier } from "./FormBayarSupplier";
 
 export const metadata = { title: "PO & Bayar Supplier — Admin Kulakno" };
 export const dynamic = "force-dynamic";
@@ -27,12 +27,12 @@ export default async function PoSupplierAdmin() {
       .limit(400),
     db
       .from("po_supplier")
-      .select("id, kode_po, supplier_id, produk_id, nama_produk, total_slot, nominal_po, metode_bayar, status, token_konfirmasi, dibayar_at, selesai_at, catatan, created_at")
+      .select("id, kode_po, supplier_id, produk_id, nama_produk, total_slot, nominal_po, metode_bayar, status, dibayar_at, selesai_at, created_at")
       .order("created_at", { ascending: false })
       .limit(100),
     db
       .from("supplier_akun")
-      .select("id, nama_supplier, terverifikasi, aktif")
+      .select("id, nama_supplier")
       .order("nama_supplier"),
   ]);
 
@@ -54,7 +54,6 @@ export default async function PoSupplierAdmin() {
   const supplierMap = Object.fromEntries((listSupplier ?? []).map((s) => [s.id, s]));
   const sekarang = new Date();
 
-  // Kelompokkan pesanan DP sukses (belum kuota gagal & belum punya po_supplier_id) per produk
   const grupMap = new Map();
   for (const o of orders) {
     if (!o.produk_id) continue;
@@ -67,6 +66,8 @@ export default async function PoSupplierAdmin() {
         namaProduk: prod.nama,
         supplierId: prod.supplier_id,
         namaSupplier: prod.supplier_id ? (supplierMap[prod.supplier_id]?.nama_supplier ?? prod.supplier) : prod.supplier,
+        sisaSlot: Number(prod.sisa_slot ?? 0),
+        slotTotal: Number(prod.slot_total ?? 0),
         totalSlot: 0,
         nominalPo: 0,
         jumlahOrder: 0,
@@ -78,210 +79,215 @@ export default async function PoSupplierAdmin() {
     g.jumlahOrder += 1;
   }
 
-  const antrean = Array.from(grupMap.values());
-  const daftarPo = rawPoSup ?? [];
-  const menungguKonfirmasi = daftarPo.filter((p) => p.status === "dibayar");
-  const selesaiCount = daftarPo.filter((p) => p.status === "selesai").length;
+  const antrean = Array.from(grupMap.values()).sort((a, b) => Number(a.sisaSlot > 0) - Number(b.sisaSlot > 0));
+  const siapBayarCount = antrean.filter((a) => a.sisaSlot <= 0).length;
+  const tungguPenuhCount = antrean.filter((a) => a.sisaSlot > 0).length;
+
+  const daftarPo = (rawPoSup ?? []).filter((p) => p.status !== "batal");
+  const totalLunasNominal = daftarPo.reduce((s, p) => s + Number(p.nominal_po || 0), 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div>
-        <p className="text-xs font-medium text-emerald-700">Pembayaran sederhana tanpa tracking</p>
+        <p className="text-xs font-medium text-emerald-700">Pembayaran langsung setelah slot penuh (simulasi)</p>
         <h1 className="mt-0.5 text-2xl font-bold text-gray-900">PO &amp; Bayar Supplier</h1>
-        <p className="mt-1 text-xs text-gray-500">
-          Buat PO dan bayar simulasi ke Supplier. Berikan <strong>Token Konfirmasi</strong> kepada Supplier untuk menyelesaikan transaksi.
-        </p>
       </div>
 
       {skemaBelumAda && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Skema database belum diperbarui. Jalankan <code>supabase/13-po-supplier.sql</code> di Supabase SQL Editor.
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          Jalankan <code>supabase/13-po-supplier.sql</code> di Supabase SQL Editor terlebih dahulu.
         </div>
       )}
 
-      {/* Ringkasan 3 kartu */}
-      <section aria-label="Ringkasan PO supplier" className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-3.5">
-          <p className="text-xs text-gray-500">Siap Dibayar</p>
-          <p className="mt-1 font-mono text-xl font-bold tabular-nums text-gray-900">{antrean.length}</p>
+      {/* Ringkasan ringkas */}
+      <section aria-label="Ringkasan PO supplier" className="grid grid-cols-3 gap-2.5">
+        <div className="rounded-xl border border-gray-200 bg-white p-3">
+          <p className="text-[11px] text-gray-500">Siap Bayar (Penuh)</p>
+          <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-emerald-700">{siapBayarCount}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-3.5">
-          <p className="text-xs text-gray-500">Menunggu Token</p>
-          <p className="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-700">{menungguKonfirmasi.length}</p>
+        <div className="rounded-xl border border-gray-200 bg-white p-3">
+          <p className="text-[11px] text-gray-500">Tunggu Slot Penuh</p>
+          <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-gray-900">{tungguPenuhCount}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-3.5">
-          <p className="text-xs text-gray-500">Selesai</p>
-          <p className="mt-1 font-mono text-xl font-bold tabular-nums text-gray-900">{selesaiCount}</p>
+        <div className="rounded-xl border border-gray-200 bg-white p-3">
+          <p className="text-[11px] text-gray-500">Total Dibayar ({daftarPo.length})</p>
+          <p className="mt-0.5 truncate font-mono text-sm font-bold tabular-nums text-gray-900 sm:text-base">
+            {rupiah(totalLunasNominal)}
+          </p>
         </div>
       </section>
 
-      {/* Antrean PO Siap Dibayar ke Supplier */}
-      <section aria-label="Siap bayar ke supplier" className="space-y-3">
-        <h2 className="text-base font-semibold text-gray-900">Siap Dibuat PO &amp; Dibayar ke Supplier</h2>
+      {/* Antrean PO Produk (Ringkas) */}
+      <section aria-label="Daftar tagihan PO supplier" className="space-y-2.5">
+        <h2 className="text-sm font-semibold text-gray-900">Tagihan PO Produk</h2>
 
-        {antrean.length === 0 ? (
-          <div className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
-            Tidak ada antrean PO DP sukses yang belum dibayarkan ke supplier.
-          </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {antrean.map((item) => (
-              <article key={item.produkId} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+        {/* Mobile list ringkas */}
+        <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white md:hidden">
+          {antrean.map((item) => {
+            const penuh = item.sisaSlot <= 0;
+            return (
+              <div key={item.produkId} className="space-y-2 p-3 text-xs">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-gray-900">{item.namaProduk}</h3>
-                    <p className="mt-0.5 text-xs text-gray-600">
-                      Supplier: <strong className="text-gray-900">{item.namaSupplier || "Belum ditautkan"}</strong>
+                    <p className="font-semibold text-gray-900">{item.namaProduk}</p>
+                    <p className="text-gray-500">
+                      {item.namaSupplier || "Belum ditautkan"} · {item.totalSlot} slot ({item.jumlahOrder} PO)
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-emerald-700">
-                    {item.totalSlot} slot ({item.jumlahOrder} PO)
+                  <span className="shrink-0 font-mono font-bold tabular-nums text-gray-900">
+                    {rupiah(item.nominalPo)}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-xs">
-                  <span className="text-gray-500">Total Tagihan PO</span>
-                  <span className="font-mono text-sm font-bold tabular-nums text-gray-900">{rupiah(item.nominalPo)}</span>
-                </div>
-
-                {item.supplierId ? (
+                {!item.supplierId ? (
+                  <FormTautkanSupplier produkId={item.produkId} suppliers={listSupplier ?? []} />
+                ) : penuh ? (
                   <FormBuatBayarPo produkId={item.produkId} namaProduk={item.namaProduk} />
                 ) : (
-                  <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-2.5">
-                    <p className="text-xs text-gray-600">Tautkan produk lama ini ke akun supplier terlebih dahulu:</p>
-                    <FormTautkanSupplier produkId={item.produkId} suppliers={listSupplier ?? []} />
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Riwayat PO & Token Supplier */}
-      <section aria-label="Daftar PO supplier dan token" className="space-y-3">
-        <h2 className="text-base font-semibold text-gray-900">Riwayat PO &amp; Token Konfirmasi</h2>
-
-        {/* Kartu mobile */}
-        <div className="space-y-3 md:hidden">
-          {daftarPo.map((po) => {
-            const sup = supplierMap[po.supplier_id];
-            return (
-              <article key={po.id} className="space-y-2.5 rounded-xl border border-gray-200 bg-white p-3.5 text-xs">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-mono font-semibold text-gray-900">{po.kode_po}</p>
-                    <p className="mt-0.5 text-sm font-semibold text-gray-900">{po.nama_produk}</p>
-                    <p className="text-gray-600">{sup?.nama_supplier ?? "-"} · {po.total_slot} slot</p>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                      po.status === "selesai"
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                        : po.status === "batal"
-                          ? "border-red-200 bg-red-50 text-red-700"
-                          : "border-gray-200 bg-gray-50 text-gray-800"
-                    }`}
-                  >
-                    {po.status === "selesai" ? "Selesai" : po.status === "batal" ? "Dibatalkan" : "Dibayar"}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2">
-                  <span className="text-gray-500">{LABEL_METODE[po.metode_bayar] ?? po.metode_bayar}</span>
-                  <span className="font-mono font-bold tabular-nums text-gray-900">{rupiah(po.nominal_po)}</span>
-                </div>
-
-                {po.status === "dibayar" && po.token_konfirmasi && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-                    <div className="space-y-1">
-                      <p className="text-[11px] text-emerald-700">Token untuk Supplier (Simulasi):</p>
-                      <SalinTokenAdmin token={po.token_konfirmasi} />
-                    </div>
-                    <FormBatalPo id={po.id} kodePo={po.kode_po} />
-                  </div>
-                )}
-
-                {po.status === "selesai" && (
-                  <p className="flex items-center gap-1 text-emerald-700">
-                    <Ikon nama="centang" className="h-3.5 w-3.5" />
-                    <span>Dikonfirmasi Supplier pada {po.selesai_at ? new Date(po.selesai_at).toLocaleDateString("id-ID") : "-"}</span>
+                  <p className="inline-block rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-[11px] text-gray-600">
+                    Menunggu slot penuh (sisa {item.sisaSlot}/{item.slotTotal})
                   </p>
                 )}
-              </article>
+              </div>
             );
           })}
-          {daftarPo.length === 0 && (
-            <div className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
-              Belum ada PO supplier yang dibuat.
-            </div>
+          {antrean.length === 0 && (
+            <p className="p-6 text-center text-xs text-gray-500">
+              Tidak ada tagihan PO yang menunggu pembayaran.
+            </p>
           )}
         </div>
 
-        {/* Tabel desktop */}
+        {/* Desktop table ringkas */}
         <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white md:block">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-xs font-semibold text-gray-600">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-gray-200 bg-gray-50 font-semibold text-gray-600">
               <tr>
-                <th className="px-4 py-3">Kode PO &amp; Supplier</th>
-                <th className="px-3 py-3">Produk &amp; Slot</th>
-                <th className="px-3 py-3">Nominal &amp; Metode</th>
-                <th className="px-3 py-3">Token Konfirmasi</th>
-                <th className="px-4 py-3 text-right">Status</th>
+                <th className="px-3.5 py-2.5">Produk &amp; Supplier</th>
+                <th className="px-3 py-2.5">Kuota</th>
+                <th className="px-3 py-2.5">Total Tagihan</th>
+                <th className="px-3.5 py-2.5">Pembayaran Langsung (Simulasi)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-100">
+              {antrean.map((item) => {
+                const penuh = item.sisaSlot <= 0;
+                return (
+                  <tr key={item.produkId} className="hover:bg-gray-50">
+                    <td className="px-3.5 py-2.5">
+                      <p className="font-semibold text-gray-900">{item.namaProduk}</p>
+                      <p className="text-gray-500">
+                        {item.namaSupplier || "Belum ditautkan"} · {item.jumlahOrder} PO UMKM
+                      </p>
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      {penuh ? (
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                          Penuh ({item.totalSlot} slot)
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-gray-600">
+                          Sisa {item.sisaSlot}/{item.slotTotal}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-sm font-bold tabular-nums text-gray-900 whitespace-nowrap">
+                      {rupiah(item.nominalPo)}
+                    </td>
+                    <td className="min-w-72 px-3.5 py-2.5">
+                      {!item.supplierId ? (
+                        <FormTautkanSupplier produkId={item.produkId} suppliers={listSupplier ?? []} />
+                      ) : penuh ? (
+                        <FormBuatBayarPo produkId={item.produkId} namaProduk={item.namaProduk} />
+                      ) : (
+                        <span className="text-gray-500">Dibayar sekaligus setelah slot penuh</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+              {antrean.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="p-6 text-center text-gray-500">
+                    Tidak ada tagihan PO yang menunggu pembayaran.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Riwayat Pembayaran Supplier (Ringkas tanpa token) */}
+      <section aria-label="Riwayat pembayaran supplier" className="space-y-2.5">
+        <h2 className="text-sm font-semibold text-gray-900">Riwayat Pembayaran ke Supplier</h2>
+
+        <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white md:hidden">
+          {daftarPo.map((po) => {
+            const sup = supplierMap[po.supplier_id];
+            return (
+              <div key={po.id} className="flex items-center justify-between gap-2 p-3 text-xs">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-gray-900">{po.nama_produk}</p>
+                  <p className="text-gray-500">
+                    {sup?.nama_supplier ?? "-"} · {po.total_slot} slot · <span className="font-mono">{po.kode_po}</span>
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="font-mono font-bold tabular-nums text-gray-900">{rupiah(po.nominal_po)}</p>
+                  <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700">
+                    <Ikon nama="centang" className="h-3 w-3" />
+                    <span>Lunas</span>
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+          {daftarPo.length === 0 && (
+            <p className="p-6 text-center text-xs text-gray-500">Belum ada pembayaran PO ke supplier.</p>
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white md:block">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-gray-200 bg-gray-50 font-semibold text-gray-600">
+              <tr>
+                <th className="px-3.5 py-2.5">Kode PO</th>
+                <th className="px-3 py-2.5">Produk &amp; Supplier</th>
+                <th className="px-3 py-2.5">Slot</th>
+                <th className="px-3 py-2.5">Metode</th>
+                <th className="px-3 py-2.5 text-right">Nominal</th>
+                <th className="px-3.5 py-2.5 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
               {daftarPo.map((po) => {
                 const sup = supplierMap[po.supplier_id];
                 return (
-                  <tr key={po.id} className="align-top hover:bg-gray-50">
-                    <td className="px-4 py-3">
-                      <p className="font-mono text-xs font-semibold text-gray-900">{po.kode_po}</p>
-                      <p className="mt-0.5 text-xs text-gray-700">{sup?.nama_supplier ?? "-"}</p>
-                    </td>
-                    <td className="px-3 py-3">
+                  <tr key={po.id} className="hover:bg-gray-50">
+                    <td className="px-3.5 py-2.5 font-mono font-semibold text-gray-800">{po.kode_po}</td>
+                    <td className="px-3 py-2.5">
                       <p className="font-medium text-gray-900">{po.nama_produk}</p>
-                      <p className="mt-0.5 font-mono text-xs text-gray-500">{po.total_slot} slot</p>
+                      <p className="text-gray-500">{sup?.nama_supplier ?? "-"}</p>
                     </td>
-                    <td className="px-3 py-3 text-xs">
-                      <p className="font-mono text-sm font-bold tabular-nums text-gray-900">{rupiah(po.nominal_po)}</p>
-                      <p className="mt-0.5 text-gray-500">{LABEL_METODE[po.metode_bayar] ?? po.metode_bayar}</p>
+                    <td className="px-3 py-2.5 font-mono tabular-nums text-gray-700">{po.total_slot}</td>
+                    <td className="px-3 py-2.5 text-gray-600">{LABEL_METODE[po.metode_bayar] ?? po.metode_bayar}</td>
+                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-gray-900">
+                      {rupiah(po.nominal_po)}
                     </td>
-                    <td className="px-3 py-3">
-                      {po.status === "dibayar" && po.token_konfirmasi ? (
-                        <SalinTokenAdmin token={po.token_konfirmasi} />
-                      ) : po.status === "selesai" ? (
-                        <span className="text-xs text-emerald-700">Token dipakai</span>
-                      ) : (
-                        <span className="text-xs text-gray-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {po.status === "selesai" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                          <Ikon nama="centang" className="h-3.5 w-3.5" />
-                          <span>Selesai</span>
-                        </span>
-                      ) : po.status === "batal" ? (
-                        <span className="inline-block rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-                          Dibatalkan
-                        </span>
-                      ) : (
-                        <div className="flex flex-col items-end gap-1.5">
-                          <span className="inline-block rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-semibold text-gray-800">
-                            Dibayar · Menunggu Token
-                          </span>
-                          <FormBatalPo id={po.id} kodePo={po.kode_po} />
-                        </div>
-                      )}
+                    <td className="px-3.5 py-2.5 text-right">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                        <Ikon nama="centang" className="h-3 w-3" />
+                        <span>Lunas</span>
+                      </span>
                     </td>
                   </tr>
                 );
               })}
               {daftarPo.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-gray-500">
-                    Belum ada PO supplier yang dibuat.
+                  <td colSpan={6} className="p-6 text-center text-gray-500">
+                    Belum ada pembayaran PO ke supplier.
                   </td>
                 </tr>
               )}

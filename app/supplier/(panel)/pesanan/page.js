@@ -81,7 +81,7 @@ export default async function SupplierPesanan({ searchParams }) {
           href="/supplier/pembayaran"
           className="inline-flex min-h-9 items-center justify-center rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
         >
-          Konfirmasi Pembayaran Token
+          Lihat Pembayaran PO
         </Link>
       </div>
 
