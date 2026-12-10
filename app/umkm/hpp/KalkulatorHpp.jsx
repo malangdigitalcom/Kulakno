@@ -144,7 +144,7 @@ export default function KalkulatorHpp({ produkList = [] }) {
   let adaPerbandinganPatungan = false;
   const bahanPatungan = bahanDenganRekomendasi.map(({ baris, utama }) => {
     const hargaKetik = Number(String(baris.hargaSatuan || "").replace(",", "."));
-    if (utama?.hargaSatuanCocok !== null && utama?.hargaSatuanCocok > 0) {
+    if (utama?.hargaSatuanCocok != null && utama.hargaSatuanCocok > 0) {
       adaPerbandinganPatungan = true;
       const pakai =
         Number.isFinite(hargaKetik) && hargaKetik > 0
@@ -325,8 +325,10 @@ export default function KalkulatorHpp({ produkList = [] }) {
                 const biayaBaris = hasilSendiri.rincian[idx]?.biaya ?? 0;
                 const hargaKetik = Number(String(baris.hargaSatuan || "").replace(",", "."));
                 const adaHemat =
-                  utama?.hargaSatuanCocok !== null &&
+                  utama != null &&
+                  utama.hargaSatuanCocok != null &&
                   Number.isFinite(hargaKetik) &&
+                  hargaKetik > 0 &&
                   hargaKetik > utama.hargaSatuanCocok;
                 const selisihSatuan = adaHemat ? Math.round(hargaKetik - utama.hargaSatuanCocok) : 0;
 
@@ -436,7 +438,7 @@ export default function KalkulatorHpp({ produkList = [] }) {
                               Rekomendasi Katalog: {utama.produk.nama}
                             </p>
                             <p className="mt-0.5 text-gray-700">
-                              {utama.hargaSatuanCocok !== null ? (
+                              {utama.hargaSatuanCocok != null ? (
                                 <>
                                   Patungan: <strong className="font-mono">{rupiah(utama.hargaSatuanCocok)}/{baris.satuan}</strong>
                                   {adaHemat && (
@@ -454,7 +456,7 @@ export default function KalkulatorHpp({ produkList = [] }) {
                         </div>
 
                         <div className="flex flex-wrap gap-1.5">
-                          {utama.hargaSatuanCocok !== null && (
+                          {utama.hargaSatuanCocok != null && (
                             <button
                               type="button"
                               onClick={() =>
