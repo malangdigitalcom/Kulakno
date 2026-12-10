@@ -5,6 +5,7 @@ import Ikon from "@/components/Ikon";
 
 const MENU_UMKM = [
   { href: "/umkm", label: "Dashboard & PO", ikon: "struk" },
+  { href: "/umkm/hpp", label: "Simulasi HPP", ikon: "kalkulator" },
   { href: "/katalog", label: "Katalog", ikon: "paket" },
   { href: "/favorit", label: "Favorit", ikon: "hati" },
 ];

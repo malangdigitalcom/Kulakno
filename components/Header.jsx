@@ -70,16 +70,20 @@ export default function Header({ nama, wa, umkm }) {
   ];
   const menuUmkm = [
     { href: "/umkm", label: "Dashboard UMKM", ikon: "struk" },
+    { href: "/umkm/hpp", label: "Simulasi HPP", ikon: "kalkulator" },
     { href: "/katalog", label: "Katalog", ikon: "paket" },
     { href: "/keranjang", label: `Keranjang${jumlahItem > 0 ? ` (${jumlahItem})` : ""}`, ikon: "keranjang" },
     { href: "/favorit", label: `Favorit${fav.length > 0 ? ` (${fav.length})` : ""}`, ikon: "hati" },
     { href: "/", label: "Beranda Toko", ikon: "toko" },
     { href: "/tentang", label: "Tentang", ikon: "tim" },
   ];
-  const aktif = (href) =>
-    href === "/"
-      ? pathname === "/"
-      : pathname === href || pathname.startsWith(`${href}/`);
+  const aktif = (href) => {
+    if (href === "/") return pathname === "/";
+    if (href === "/umkm") {
+      return pathname === "/umkm" || (pathname.startsWith("/umkm/") && !pathname.startsWith("/umkm/hpp"));
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   const tombolHamburger = (
     <button
