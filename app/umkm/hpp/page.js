@@ -13,25 +13,30 @@ export default async function HalamanHppUmkm() {
   const produk = await getProdukHarga();
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-3">
+    <div className="space-y-4">
+      <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             href="/umkm"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-gray-50"
+            className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
           >
             <Ikon nama="kiri" className="h-3.5 w-3.5" />
-            <span>Kembali ke Dashboard UMKM</span>
+            <span>Dashboard UMKM</span>
           </Link>
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+            <Ikon nama="gembok" className="h-3 w-3 shrink-0" />
+            <span>Privat di browser</span>
+          </span>
         </div>
         <UmkmNav />
       </div>
 
       <div>
-        <p className="text-xs font-medium text-emerald-700">Kalkulator privat UMKM</p>
-        <h1 className="mt-0.5 text-2xl font-bold text-gray-900">Simulasi Hitung HPP Resep</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          Hitung biaya bahan per porsi, margin jual, dan lihat rekomendasi bahan patungan di katalog Kulakno.
+        <h1 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
+          Simulasi Hitung HPP Resep
+        </h1>
+        <p className="mt-0.5 text-xs text-gray-600 sm:text-sm">
+          Hitung biaya per porsi dan margin jual, lalu bandingkan dengan harga patungan di Kulakno.
         </p>
       </div>
 

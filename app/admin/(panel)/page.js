@@ -102,6 +102,13 @@ export default async function AdminDashboard({ searchParams }) {
             <span>Verifikasi Supplier{supplierPending > 0 ? ` (${supplierPending})` : ""}</span>
           </Link>
           <Link
+            href="/admin/po-supplier"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50"
+          >
+            <Ikon nama="uang" className="h-4 w-4" />
+            <span>PO &amp; Bayar Supplier</span>
+          </Link>
+          <Link
             href="/admin/pesanan"
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
           >
