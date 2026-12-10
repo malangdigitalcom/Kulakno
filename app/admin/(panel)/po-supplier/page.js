@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { rupiah } from "@/lib/format";
 import { isKuotaGagal, METODE_SUPPLIER } from "@/lib/po";
 import Ikon from "@/components/Ikon";
-import { FormBatalPo, FormBuatBayarPo, FormTautkanSupplier } from "./FormBayarSupplier";
+import { FormBatalPo, FormBuatBayarPo, FormTautkanSupplier, SalinTokenAdmin } from "./FormBayarSupplier";
 
 export const metadata = { title: "PO & Bayar Supplier — Admin Kulakno" };
 export const dynamic = "force-dynamic";
@@ -194,9 +194,9 @@ export default async function PoSupplierAdmin() {
 
                 {po.status === "dibayar" && po.token_konfirmasi && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-                    <div>
-                      <p className="text-[11px] text-emerald-700">Token untuk Supplier:</p>
-                      <p className="font-mono text-base font-bold tracking-wider text-gray-900">{po.token_konfirmasi}</p>
+                    <div className="space-y-1">
+                      <p className="text-[11px] text-emerald-700">Token untuk Supplier (Simulasi):</p>
+                      <SalinTokenAdmin token={po.token_konfirmasi} />
                     </div>
                     <FormBatalPo id={po.id} kodePo={po.kode_po} />
                   </div>
@@ -249,9 +249,7 @@ export default async function PoSupplierAdmin() {
                     </td>
                     <td className="px-3 py-3">
                       {po.status === "dibayar" && po.token_konfirmasi ? (
-                        <span className="inline-block rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-sm font-bold tracking-wider text-emerald-700">
-                          {po.token_konfirmasi}
-                        </span>
+                        <SalinTokenAdmin token={po.token_konfirmasi} />
                       ) : po.status === "selesai" ? (
                         <span className="text-xs text-emerald-700">Token dipakai</span>
                       ) : (

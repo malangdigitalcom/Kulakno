@@ -1,7 +1,37 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { METODE_SUPPLIER } from "@/lib/po";
 import { batalkanPoSupplier, buatDanBayarPoSupplier, tautkanSupplierProduk } from "./actions";
+
+export function SalinTokenAdmin({ token }) {
+  const [salin, setSalin] = useState(false);
+  if (!token) return null;
+
+  async function onSalin() {
+    try {
+      await navigator.clipboard.writeText(token);
+      setSalin(true);
+      setTimeout(() => setSalin(false), 2000);
+    } catch {
+      /* abaikan bila clipboard diblokir */
+    }
+  }
+
+  return (
+    <div className="inline-flex flex-wrap items-center gap-1.5">
+      <span className="inline-block rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-sm font-bold tracking-wider text-emerald-700">
+        {token}
+      </span>
+      <button
+        type="button"
+        onClick={onSalin}
+        className="inline-flex min-h-8 items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
+      >
+        {salin ? "Tersalin" : "Salin"}
+      </button>
+    </div>
+  );
+}
 
 export function FormBuatBayarPo({ produkId, namaProduk }) {
   const [state, action, pending] = useActionState(buatDanBayarPoSupplier, null);

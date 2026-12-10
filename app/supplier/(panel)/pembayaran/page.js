@@ -17,7 +17,7 @@ export default async function SupplierPembayaran() {
   const [{ data: poList, error: poErr }, { data: myProducts }] = await Promise.all([
     db
       .from("po_supplier")
-      .select("id, kode_po, produk_id, nama_produk, total_slot, nominal_po, metode_bayar, status, dibayar_at, selesai_at, catatan, created_at")
+      .select("id, kode_po, produk_id, nama_produk, total_slot, nominal_po, metode_bayar, status, token_konfirmasi, dibayar_at, selesai_at, catatan, created_at")
       .eq("supplier_id", akun.id)
       .order("created_at", { ascending: false })
       .limit(100),
@@ -145,7 +145,12 @@ export default async function SupplierPembayaran() {
 
                 {po.catatan && <p className="text-xs text-gray-600">Catatan Admin: {po.catatan}</p>}
 
-                {po.status === "dibayar" && <KonfirmasiTokenForm id={po.id} />}
+                {po.status === "dibayar" && (
+                  <KonfirmasiTokenForm
+                    id={po.id}
+                    simulasiToken={po.token_konfirmasi ?? null}
+                  />
+                )}
 
                 {po.status === "selesai" && (
                   <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
