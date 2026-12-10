@@ -12,6 +12,9 @@ import { batasi } from "@/lib/ratelimit";
 export async function buatPesanan(_p, fd) {
   const produkId = String(fd.get("produk") || ""), varianId = String(fd.get("varian") || "");
   const { akun } = await requireUmkm(`/umkm/pesan?produk=${produkId}`);
+  if (akun.terverifikasi === false) {
+    return { error: "Akun UMKM Anda masih menunggu verifikasi Admin Kulakno sebelum dapat memesan slot PO." };
+  }
   const jumlah = parseInt(fd.get("jumlah"), 10);
   if (!UUID_RE.test(produkId)) return { error: "Produk tidak valid." };
   if (!Number.isInteger(jumlah) || jumlah < 1) return { error: "Jumlah slot minimal 1." };

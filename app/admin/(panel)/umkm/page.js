@@ -2,8 +2,10 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import Ikon from "@/components/Ikon";
+import StatusUmkmForm from "./StatusUmkmForm";
 
-export const metadata = { title: "Daftar UMKM — Admin Kulakno" };
+export const metadata = { title: "Kelola UMKM — Admin Kulakno" };
+export const dynamic = "force-dynamic";
 
 export default async function DaftarUmkmAdmin({ searchParams }) {
   await requireAdmin();
@@ -13,7 +15,7 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
 
   let query = db
     .from("umkm_akun")
-    .select("id, nama_umkm, nama_pemilik, kontak, email, alamat, maps_url, created_at")
+    .select("id, nama_umkm, nama_pemilik, kontak, email, alamat, maps_url, terverifikasi, aktif, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
 
@@ -25,7 +27,7 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
   if (error && error.code === "42703") {
     let fallback = db
       .from("umkm_akun")
-      .select("id, nama_umkm, nama_pemilik, kontak, email, created_at")
+      .select("id, nama_umkm, nama_pemilik, kontak, email, alamat, maps_url, created_at")
       .order("created_at", { ascending: false })
       .limit(200);
     if (q) {
@@ -34,7 +36,12 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
     ({ data: listUmkm } = await fallback);
   }
 
-  const rows = listUmkm ?? [];
+  const rows = (listUmkm ?? []).map((u) => ({
+    ...u,
+    terverifikasi: u.terverifikasi ?? true,
+    aktif: u.aktif ?? true,
+  }));
+
   const { data: pesananAll } = await db
     .from("pesanan_po")
     .select("umkm_id, status_dp")
@@ -46,17 +53,18 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
   }
 
   const alamatLengkapCount = rows.filter((u) => u.alamat && u.maps_url).length;
+  const menungguVerifikasiCount = rows.filter((u) => !u.terverifikasi && u.aktif).length;
   const totalPoSukses = (pesananAll ?? []).length;
 
   return (
     <div className="space-y-5">
       <div>
         <p className="text-xs font-medium text-emerald-700">Mitra buying group</p>
-        <h1 className="mt-0.5 text-2xl font-bold text-gray-900">Daftar UMKM</h1>
+        <h1 className="mt-0.5 text-2xl font-bold text-gray-900">Kelola &amp; Verifikasi UMKM</h1>
       </div>
 
       {/* Ringkasan */}
-      <section aria-label="Ringkasan mitra UMKM" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <section aria-label="Ringkasan mitra UMKM" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-gray-200 bg-white p-3.5 sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-gray-500">Total UMKM</p>
@@ -69,6 +77,16 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
 
         <div className="rounded-xl border border-gray-200 bg-white p-3.5 sm:p-4">
           <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-gray-500">Menunggu Verifikasi</p>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+              <Ikon nama="jam" className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-gray-900">{menungguVerifikasiCount}</p>
+        </div>
+
+        <div className="rounded-xl border border-gray-200 bg-white p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-gray-500">Alamat Lengkap</p>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
               <Ikon nama="pin" className="h-4 w-4" />
@@ -77,7 +95,7 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
           <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-emerald-700">{alamatLengkapCount}</p>
         </div>
 
-        <div className="col-span-2 rounded-xl border border-gray-200 bg-white p-3.5 sm:col-span-1 sm:p-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-3.5 sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-gray-500">Total PO DP Sukses</p>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -91,7 +109,7 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
       {/* Pencarian */}
       <form className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400">
             <Ikon nama="cari" className="h-4 w-4" />
           </span>
           <input
@@ -99,7 +117,7 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
             defaultValue={q}
             placeholder="Cari nama UMKM, pemilik, email, atau nomor WA..."
             aria-label="Cari UMKM"
-            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-emerald-800"
+            className="w-full rounded-lg border border-gray-300 bg-white py-2 pr-3 pl-9 text-sm focus:border-emerald-800"
           />
         </div>
         <div className="flex gap-2">
@@ -132,14 +150,27 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
                   <h2 className="text-base font-semibold text-gray-900">{u.nama_umkm}</h2>
                   <p className="text-xs text-gray-600">{u.nama_pemilik}</p>
                 </div>
-                <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-emerald-700">
-                  {poSukses} PO
+                <span
+                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                    !u.aktif
+                      ? "border-red-200 bg-red-50 text-red-700"
+                      : u.terverifikasi
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-gray-200 bg-gray-50 text-gray-700"
+                  }`}
+                >
+                  {!u.aktif ? "Nonaktif" : u.terverifikasi ? "Terverifikasi" : "Menunggu"}
                 </span>
               </div>
 
-              <div className="space-y-1 text-xs text-gray-600">
-                <p className="font-mono text-gray-800">WA: {u.kontak}</p>
-                <p className="break-all">{u.email}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+                <div>
+                  <p className="font-mono text-gray-800">WA: {u.kontak}</p>
+                  <p className="break-all">{u.email}</p>
+                </div>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono font-semibold tabular-nums text-emerald-700">
+                  {poSukses} PO
+                </span>
               </div>
 
               <div className="rounded-lg bg-gray-50 p-2.5 text-xs">
@@ -163,9 +194,7 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
                 )}
               </div>
 
-              <p className="text-xs text-gray-500">
-                Terdaftar: {new Date(u.created_at).toLocaleDateString("id-ID")}
-              </p>
+              <StatusUmkmForm id={u.id} terverifikasi={Boolean(u.terverifikasi)} aktif={Boolean(u.aktif)} />
             </article>
           );
         })}
@@ -181,12 +210,12 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-50 text-xs font-semibold text-gray-600">
             <tr>
-              <th className="px-4 py-3">Nama UMKM</th>
-              <th className="px-3 py-3">Pemilik</th>
+              <th className="px-4 py-3">Nama UMKM &amp; Pemilik</th>
               <th className="px-3 py-3">Kontak &amp; Email</th>
               <th className="px-3 py-3">Alamat &amp; Tag Maps</th>
               <th className="px-3 py-3">PO Sukses</th>
-              <th className="px-4 py-3">Terdaftar</th>
+              <th className="px-3 py-3">Status</th>
+              <th className="px-4 py-3">Aksi Verifikasi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
@@ -197,9 +226,8 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
                 <tr key={u.id} className="align-top transition-colors hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-gray-900">{u.nama_umkm}</p>
-                    <p className="font-mono text-xs text-gray-500">{u.id.slice(0, 8)}…</p>
+                    <p className="mt-0.5 text-xs text-gray-600">{u.nama_pemilik}</p>
                   </td>
-                  <td className="px-3 py-3 text-gray-800">{u.nama_pemilik}</td>
                   <td className="px-3 py-3 text-xs">
                     <p className="font-mono text-gray-900">{u.kontak}</p>
                     <p className="mt-0.5 text-gray-600">{u.email}</p>
@@ -227,8 +255,21 @@ export default async function DaftarUmkmAdmin({ searchParams }) {
                   <td className="px-3 py-3 font-mono font-semibold tabular-nums text-emerald-700">
                     {poSukses}
                   </td>
-                  <td className="px-4 py-3 text-xs text-gray-600">
-                    {new Date(u.created_at).toLocaleDateString("id-ID")}
+                  <td className="px-3 py-3">
+                    <span
+                      className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                        !u.aktif
+                          ? "border-red-200 bg-red-50 text-red-700"
+                          : u.terverifikasi
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                            : "border-gray-200 bg-gray-50 text-gray-700"
+                      }`}
+                    >
+                      {!u.aktif ? "Nonaktif" : u.terverifikasi ? "Terverifikasi" : "Menunggu"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusUmkmForm id={u.id} terverifikasi={Boolean(u.terverifikasi)} aktif={Boolean(u.aktif)} />
                   </td>
                 </tr>
               );

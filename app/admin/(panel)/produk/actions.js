@@ -13,46 +13,10 @@ function segarkan() {
   revalidatePath("/admin");
 }
 
-// US-08/US-09 (+US-29 unggah foto): cek login di server, validasi, simpan
-export async function simpanProduk(_prev, formData) {
-  const admin = await requireAdmin();
-  const id = String(formData.get("id") || "");
-  const hasil = validasiProduk(formData);
-  const errors = { ...hasil.errors };
-
-  // US-29: unggah foto utama & tambahan lewat server; validasi tipe + ukuran sebelum disimpan
-  let fotoBaru = null;
-  const utama = formData.get("foto");
-  const up = await uploadFoto(utama);
-  if (up.error) errors.foto = up.error; else if (up.url) fotoBaru = up.url;
-  const tambahan = [];
-  for (const f of formData.getAll("foto_tambahan").slice(0, 4)) {
-    const r = await uploadFoto(f);
-    if (r.error) { errors.foto_tambahan = r.error; break; }
-    if (r.url) tambahan.push(r.url);
-  }
-  if (Object.keys(errors).length) return { errors, values: hasil.values };
-
-  const data = { ...hasil.data };
-  if (fotoBaru) data.foto_url = fotoBaru;
-  const db = supabaseAdmin();
-  if (id) {
-    if (!UUID_RE.test(id)) return { errors: { _form: "ID produk tidak valid." }, values: hasil.values };
-    if (tambahan.length) {
-      const { data: lama } = await db.from("produk").select("foto_urls").eq("id", id).maybeSingle();
-      data.foto_urls = [...(lama?.foto_urls ?? []), ...tambahan];
-    }
-    const { data: ok, error } = await db.from("produk").update(data).eq("id", id).select("id").maybeSingle();
-    if (error || !ok) return { errors: { _form: "Produk tidak ditemukan atau gagal disimpan." }, values: hasil.values };
-    await catatLog(db, admin, "ubah", data.nama);
-  } else {
-    if (tambahan.length) data.foto_urls = tambahan;
-    const { error } = await db.from("produk").insert(data);
-    if (error) { console.error("[admin/produk] simpan:", error.code); return { errors: { _form: "Gagal menyimpan produk. Coba lagi." }, values: hasil.values }; }
-    await catatLog(db, admin, "tambah", data.nama);
-  }
-  segarkan();
-  redirect("/admin");
+// Produk dibuat dan diubah oleh masing-masing Supplier di Portal Supplier (/supplier).
+export async function simpanProduk() {
+  await requireAdmin();
+  return { errors: { _form: "Pengelolaan produk kini dilakukan melalui Portal Supplier (/supplier)." } };
 }
 
 // US-10

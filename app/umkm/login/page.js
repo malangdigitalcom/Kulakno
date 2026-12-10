@@ -22,6 +22,12 @@ export default async function LoginUmkm({ searchParams }) {
           Daftar
         </Link>
       </p>
+      <p className="mt-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+        Ingin memasok stok barang?{" "}
+        <Link href="/supplier/login" className="font-medium text-emerald-700 underline-offset-4 hover:underline">
+          Masuk Portal Supplier
+        </Link>
+      </p>
     </div>
   );
 }

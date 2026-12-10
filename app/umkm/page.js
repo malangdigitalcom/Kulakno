@@ -98,6 +98,13 @@ export default async function AkunUmkm() {
                   <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                     Mitra UMKM
                   </span>
+                  <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                    akun.terverifikasi
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-red-200 bg-red-50 text-red-700"
+                  }`}>
+                    {akun.terverifikasi ? "Terverifikasi" : "Menunggu Verifikasi Admin"}
+                  </span>
                 </div>
                 <p className="mt-0.5 break-all text-xs text-gray-500">
                   {akun.nama_pemilik ? `${akun.nama_pemilik} · ` : ""}

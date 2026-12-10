@@ -38,13 +38,19 @@ export default function Header({ nama, wa, umkm }) {
     };
   }, [buka]);
 
-  if (pathname.startsWith("/admin")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/supplier")) {
+    const isSupplier = pathname.startsWith("/supplier");
     return (
       <header className="header-kaca sticky top-0 z-30 border-b border-gray-200">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/admin" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-gray-900">
+          <Link
+            href={isSupplier ? "/supplier" : "/admin"}
+            className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-gray-900"
+          >
             <span>{nama}</span>
-            <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-sans text-xs font-medium text-emerald-700">Admin</span>
+            <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-sans text-xs font-medium text-emerald-700">
+              {isSupplier ? "Supplier" : "Admin"}
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             <Link
@@ -66,6 +72,7 @@ export default function Header({ nama, wa, umkm }) {
     { href: "/katalog", label: "Katalog" },
     { href: "/favorit", label: `Favorit${fav.length > 0 ? ` (${fav.length})` : ""}` },
     { href: "/tentang", label: "Tentang" },
+    { href: "/supplier/login", label: "Supplier" },
     { href: "/umkm", label: labelUmkm },
   ];
   const menuUmkm = [

@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const TERBUKA = ["/admin/login", "/umkm/login", "/umkm/daftar"];
+const TERBUKA = [
+  "/admin/login",
+  "/umkm/login",
+  "/umkm/daftar",
+  "/supplier/login",
+  "/supplier/daftar",
+];
 const isDev = process.env.NODE_ENV !== "production";
 
 // K-11: CSP dengan nonce per-request (tanpa 'unsafe-inline' di script-src)
@@ -22,7 +28,7 @@ function buatCsp(nonce) {
   ].join("; ");
 }
 
-// K-02 (+US-55): /admin/* butuh sesi ADMIN, /umkm/* butuh sesi UMKM — dua cookie berbeda
+// K-02 (+US-55): /admin/* butuh sesi ADMIN, /umkm/* butuh sesi UMKM, /supplier/* butuh sesi SUPPLIER — tiga cookie terpisah
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
 
@@ -36,18 +42,27 @@ export async function proxy(request) {
     return res;
   };
 
-  const perluSesi = pathname.startsWith("/admin") || pathname.startsWith("/umkm");
+  const isAdmin = pathname.startsWith("/admin");
+  const isSupplier = pathname.startsWith("/supplier");
+  const isUmkm = pathname.startsWith("/umkm");
+  const perluSesi = isAdmin || isSupplier || isUmkm;
+
   if (!perluSesi || TERBUKA.includes(pathname)) {
     return dengan(NextResponse.next({ request }));
   }
 
-  const isAdmin = pathname.startsWith("/admin");
+  const cookieName = isAdmin
+    ? "sb-kulakno-admin"
+    : isSupplier
+      ? "sb-kulakno-supplier"
+      : "sb-kulakno-umkm";
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_PUBLISHABLE_KEY,
     {
-      cookieOptions: { name: isAdmin ? "sb-kulakno-admin" : "sb-kulakno-umkm" },
+      cookieOptions: { name: cookieName },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(list) {
@@ -59,10 +74,16 @@ export async function proxy(request) {
     },
   );
   const { data: { user } } = await supabase.auth.getUser();
-  const ok = isAdmin ? user && user.app_metadata?.role === "admin" : !!user;
+  const role = user?.app_metadata?.role;
+  const ok = isAdmin
+    ? Boolean(user && role === "admin")
+    : isSupplier
+      ? Boolean(user && role === "supplier")
+      : Boolean(user && role !== "admin" && role !== "supplier");
+
   if (!ok) {
     const url = request.nextUrl.clone();
-    url.pathname = isAdmin ? "/admin/login" : "/umkm/login";
+    url.pathname = isAdmin ? "/admin/login" : isSupplier ? "/supplier/login" : "/umkm/login";
     url.search = isAdmin ? "" : `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
     return dengan(NextResponse.redirect(url));
   }

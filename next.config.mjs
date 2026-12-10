@@ -29,6 +29,7 @@ const nextConfig = {
       { source: "/:path*", headers },
       { source: "/admin/:path*", headers: noindex },
       { source: "/umkm/:path*", headers: noindex },
+      { source: "/supplier/:path*", headers: noindex },
     ];
   },
 };

@@ -1,49 +1,34 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import ProdukForm from "../../ProdukForm";
-import { supabaseAdmin } from "@/lib/supabase/admin";
-import { UUID_RE } from "@/lib/format";
 import Ikon from "@/components/Ikon";
 
-export const metadata = { title: "Ubah Produk — Admin Kulakno" };
+export const metadata = { title: "Ubah Produk Dikelola Supplier — Admin Kulakno" };
 
-function toWibInput(iso) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-    .format(d)
-    .replace(" ", "T");
-}
-
-export default async function UbahProduk({ params }) {
-  const { id } = await params;
-  if (!UUID_RE.test(id)) notFound();
-  const db = supabaseAdmin();
-  const [{ data: p }, { data: kategori }] = await Promise.all([
-    db.from("produk").select("*").eq("id", id).maybeSingle(),
-    db.from("kategori").select("id, nama").order("nama"),
-  ]);
-  if (!p) notFound();
-  const awal = { ...p, harga: String(p.harga), harga_normal: p.harga_normal ?? "", slot_total: String(p.slot_total), sisa_slot: String(p.sisa_slot), dp_persen: String(p.dp_persen), kategori_id: p.kategori_id ?? "", badge: p.badge ?? "", batas_po: toWibInput(p.batas_po) };
+export default function UbahProdukAdminNotice() {
   return (
-    <div className="space-y-4">
+    <div className="max-w-xl space-y-4 rounded-xl border border-gray-200 bg-white p-5">
       <div>
-        <Link href="/admin" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline">
-          <Ikon nama="kiri" className="h-3.5 w-3.5" />
-          <span>Kembali ke Produk</span>
-        </Link>
-        <h1 className="mt-1 text-2xl font-bold text-gray-900">Ubah Produk</h1>
+        <p className="text-xs font-medium text-emerald-700">Pemisahan peran Kulakno</p>
+        <h1 className="mt-1 font-display text-xl font-bold text-gray-900">Ubah Produk Dipindahkan ke Portal Supplier</h1>
       </div>
-      <ProdukForm awal={awal} kategori={kategori ?? []} />
+      <p className="text-sm leading-relaxed text-gray-600">
+        Perubahan harga, slot, foto, dan deskripsi produk dilakukan langsung oleh pemilik stok di Portal Supplier. Admin dapat menonaktifkan, mengurutkan, atau menghapus produk dari halaman Dashboard Moderasi.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href="/admin"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50"
+        >
+          <Ikon nama="kiri" className="h-4 w-4" />
+          <span>Kembali ke Dashboard</span>
+        </Link>
+        <Link
+          href="/admin/supplier"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+        >
+          <Ikon nama="toko" className="h-4 w-4" />
+          <span>Kelola Supplier</span>
+        </Link>
+      </div>
     </div>
   );
 }

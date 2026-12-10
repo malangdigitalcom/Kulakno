@@ -49,7 +49,7 @@ export async function daftarUmkm(_p, fd) {
       },
     };
   }
-  const { error: e2 } = await db.from("umkm_akun").insert({
+  let { error: e2 } = await db.from("umkm_akun").insert({
     id: data.user.id,
     nama_umkm: v.nama_umkm,
     nama_pemilik: v.nama_pemilik,
@@ -57,7 +57,20 @@ export async function daftarUmkm(_p, fd) {
     email: v.email,
     alamat: v.alamat,
     maps_url: v.maps_url,
+    terverifikasi: false,
+    aktif: true,
   });
+  if (e2 && e2.code === "42703") {
+    ({ error: e2 } = await db.from("umkm_akun").insert({
+      id: data.user.id,
+      nama_umkm: v.nama_umkm,
+      nama_pemilik: v.nama_pemilik,
+      kontak: hp,
+      email: v.email,
+      alamat: v.alamat,
+      maps_url: v.maps_url,
+    }));
+  }
   if (e2) {
     await db.auth.admin.deleteUser(data.user.id);
     return { values: v, errors: { _form: "Gagal menyimpan data UMKM." } };
@@ -77,8 +90,24 @@ export async function masukUmkm(_p, fd) {
   const s = await supabaseSesi("umkm");
   const { data, error } = await s.auth.signInWithPassword({ email, password });
   if (error) return { error: "Email atau password salah.", email };
-  const { data: akun } = await supabaseAdmin().from("umkm_akun").select("id").eq("id", data.user.id).maybeSingle();
-  if (!akun) { await s.auth.signOut(); return { error: "Akun ini bukan akun UMKM. Admin masuk lewat /admin/login.", email }; }
+  const role = data.user.app_metadata?.role;
+  if (role === "admin" || role === "supplier") {
+    await s.auth.signOut();
+    return { error: "Akun ini bukan akun UMKM. Silakan masuk lewat portal peran masing-masing.", email };
+  }
+  let { data: akun, error: errAkun } = await supabaseAdmin()
+    .from("umkm_akun")
+    .select("id, aktif")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (errAkun && errAkun.code === "42703") {
+    ({ data: akun } = await supabaseAdmin().from("umkm_akun").select("id").eq("id", data.user.id).maybeSingle());
+  }
+  if (!akun) { await s.auth.signOut(); return { error: "Akun ini bukan akun UMKM.", email }; }
+  if (akun.aktif === false) {
+    await s.auth.signOut();
+    return { error: "Akun UMKM Anda sedang dinonaktifkan oleh admin.", email };
+  }
   redirect(nextAman(fd.get("next")));
 }
 

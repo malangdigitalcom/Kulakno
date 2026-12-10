@@ -1,23 +1,39 @@
 import Link from "next/link";
-import ProdukForm from "../ProdukForm";
-import { supabaseAdmin } from "@/lib/supabase/admin";
 import Ikon from "@/components/Ikon";
 
-export const metadata = { title: "Tambah Produk — Admin Kulakno" };
+export const metadata = { title: "Produk Dikelola Supplier — Admin Kulakno" };
 
-export default async function ProdukBaru() {
-  const { data: kategori } = await supabaseAdmin().from("kategori").select("id, nama").order("nama");
-  const awal = { nama: "", kategori_id: "", harga: "", harga_normal: "", deskripsi: "", foto_url: "", supplier: "", slot_total: "0", sisa_slot: "0", dp_persen: "30", badge: "", batas_po: "", aktif: true };
+function InfoPindah({ judul }) {
   return (
-    <div className="space-y-4">
+    <div className="max-w-xl space-y-4 rounded-xl border border-gray-200 bg-white p-5">
       <div>
-        <Link href="/admin" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline">
-          <Ikon nama="kiri" className="h-3.5 w-3.5" />
-          <span>Kembali ke Produk</span>
-        </Link>
-        <h1 className="mt-1 text-2xl font-bold text-gray-900">Tambah Produk Kulakan</h1>
+        <p className="text-xs font-medium text-emerald-700">Pemisahan peran Kulakno</p>
+        <h1 className="mt-1 font-display text-xl font-bold text-gray-900">{judul}</h1>
       </div>
-      <ProdukForm awal={awal} kategori={kategori ?? []} />
+      <p className="text-sm leading-relaxed text-gray-600">
+        Penambahan, perubahan detail, varian, dan impor produk kini dikelola langsung oleh masing-masing mitra Supplier melalui{" "}
+        <span className="font-semibold text-gray-900">Portal Supplier</span>. Admin Kulakno berfokus pada verifikasi UMKM &amp; Supplier, pengelolaan PO, pengiriman, serta moderasi tayangan produk.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href="/admin"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50"
+        >
+          <Ikon nama="kiri" className="h-4 w-4" />
+          <span>Kembali ke Dashboard</span>
+        </Link>
+        <Link
+          href="/admin/supplier"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+        >
+          <Ikon nama="toko" className="h-4 w-4" />
+          <span>Kelola Supplier</span>
+        </Link>
+      </div>
     </div>
   );
+}
+
+export default function ProdukBaruAdminNotice() {
+  return <InfoPindah judul="Tambah Produk Dipindahkan ke Portal Supplier" />;
 }
