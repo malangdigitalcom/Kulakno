@@ -280,7 +280,7 @@ export default async function AdminDashboard({ searchParams }) {
                 <GeserUrutan id={p.id} />
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Link
-                    href={`/produk/${p.id}`}
+                    href={`/admin/produk/${p.id}`}
                     className="inline-flex min-h-8 items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-50"
                   >
                     Lihat
@@ -347,7 +347,7 @@ export default async function AdminDashboard({ searchParams }) {
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1.5">
                       <Link
-                        href={`/produk/${p.id}`}
+                        href={`/admin/produk/${p.id}`}
                         className="inline-flex min-h-8 items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-800 transition-colors hover:bg-gray-50"
                       >
                         Lihat
