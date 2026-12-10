@@ -108,16 +108,6 @@ export default function AdminShell({ email, children }) {
             <Ikon nama={itemAktif.ikon} className="h-4 w-4 shrink-0 text-emerald-700" />
             <span className="truncate text-sm font-semibold text-gray-900">{itemAktif.labelPendek}</span>
           </div>
-
-          {pathname !== "/admin/produk/baru" && (
-            <Link
-              href="/admin/produk/baru"
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
-            >
-              <Ikon nama="tambah" className="h-4 w-4" />
-              <span>Produk</span>
-            </Link>
-          )}
         </div>
 
         {/* Pintasan cepat horizontal untuk menu utama di mobile */}
