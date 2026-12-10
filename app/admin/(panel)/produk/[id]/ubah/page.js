@@ -7,6 +7,23 @@ import Ikon from "@/components/Ikon";
 
 export const metadata = { title: "Ubah Produk — Admin Kulakno" };
 
+function toWibInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  })
+    .format(d)
+    .replace(" ", "T");
+}
+
 export default async function UbahProduk({ params }) {
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
@@ -16,7 +33,7 @@ export default async function UbahProduk({ params }) {
     db.from("kategori").select("id, nama").order("nama"),
   ]);
   if (!p) notFound();
-  const awal = { ...p, harga: String(p.harga), harga_normal: p.harga_normal ?? "", slot_total: String(p.slot_total), sisa_slot: String(p.sisa_slot), dp_persen: String(p.dp_persen), kategori_id: p.kategori_id ?? "", badge: p.badge ?? "" };
+  const awal = { ...p, harga: String(p.harga), harga_normal: p.harga_normal ?? "", slot_total: String(p.slot_total), sisa_slot: String(p.sisa_slot), dp_persen: String(p.dp_persen), kategori_id: p.kategori_id ?? "", badge: p.badge ?? "", batas_po: toWibInput(p.batas_po) };
   return (
     <div className="space-y-4">
       <div>

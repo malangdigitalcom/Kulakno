@@ -7,7 +7,7 @@ export const metadata = { title: "Tambah Produk — Admin Kulakno" };
 
 export default async function ProdukBaru() {
   const { data: kategori } = await supabaseAdmin().from("kategori").select("id, nama").order("nama");
-  const awal = { nama: "", kategori_id: "", harga: "", harga_normal: "", deskripsi: "", foto_url: "", supplier: "", slot_total: "0", sisa_slot: "0", dp_persen: "30", badge: "", aktif: true };
+  const awal = { nama: "", kategori_id: "", harga: "", harga_normal: "", deskripsi: "", foto_url: "", supplier: "", slot_total: "0", sisa_slot: "0", dp_persen: "30", badge: "", batas_po: "", aktif: true };
   return (
     <div className="space-y-4">
       <div>

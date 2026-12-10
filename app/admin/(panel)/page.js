@@ -36,7 +36,7 @@ export default async function AdminProduk({ searchParams }) {
   // US-33: pencarian + paginasi di query database; keyword & halaman di URL
   let query = db
     .from("produk")
-    .select("id, nama, harga, sisa_slot, slot_total, aktif, supplier, kategori:kategori_id(nama)", { count: "exact" });
+    .select("id, nama, harga, sisa_slot, slot_total, aktif, supplier, batas_po, kategori:kategori_id(nama)", { count: "exact" });
   if (q) query = query.ilike("nama", `%${q}%`);
   const dari = (hal - 1) * PER;
   const { data: items, count } = await query
@@ -196,7 +196,10 @@ export default async function AdminProduk({ searchParams }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-base font-semibold text-gray-900">{p.nama}</h3>
-                  <p className="mt-0.5 text-xs text-gray-500">{p.kategori?.nama ?? "Tanpa kategori"}</p>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {p.kategori?.nama ?? "Tanpa kategori"}
+                    {p.batas_po && ` · Batas: ${new Date(p.batas_po).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB`}
+                  </p>
                 </div>
                 <ToggleAktif id={p.id} aktif={p.aktif} />
               </div>
@@ -263,7 +266,14 @@ export default async function AdminProduk({ searchParams }) {
             <tbody className="divide-y divide-gray-200">
               {(items ?? []).map((p) => (
                 <tr key={p.id} className="transition-colors hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900">{p.nama}</td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-gray-900">{p.nama}</p>
+                    {p.batas_po && (
+                      <p className="mt-0.5 text-xs text-gray-500">
+                        Batas: {new Date(p.batas_po).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB
+                      </p>
+                    )}
+                  </td>
                   <td className="px-3 py-3 text-gray-600">{p.kategori?.nama ?? "-"}</td>
                   <td className="px-3 py-3 font-mono font-medium tabular-nums text-gray-900">{rupiah(p.harga)}</td>
                   <td className="px-3 py-3 font-mono tabular-nums text-gray-700">

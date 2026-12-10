@@ -248,3 +248,40 @@ insert into kategori (nama, slug) values
   ('Telur & Susu', 'telur-dan-susu'),
   ('Sayur & Buah', 'sayur-dan-buah')
 on conflict do nothing;
+
+-- ################ supabase/06-alamat-umkm.sql ################
+-- ===== TAHAP H: informasi alamat dan tag Google Maps pada akun UMKM =====
+alter table umkm_akun add column if not exists alamat text not null default '';
+alter table umkm_akun add column if not exists maps_url text not null default '';
+
+-- ################ supabase/07-status-kirim.sql ################
+-- ===== TAHAP I: status pengiriman PO untuk sinkronisasi panel admin & dashboard UMKM =====
+alter table pesanan_po add column if not exists status_kirim text not null default 'menunggu';
+
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'pesanan_po_status_kirim_chk') then
+    alter table pesanan_po add constraint pesanan_po_status_kirim_chk
+      check (status_kirim in ('menunggu', 'dipesan', 'dikirim', 'diterima'));
+  end if;
+end $$;
+
+-- ################ supabase/08-surat-jalan-lunas.sql ################
+-- ===== TAHAP J: konfirmasi diterima UMKM & catatan lunas COD oleh admin =====
+alter table pesanan_po add column if not exists diterima_at timestamptz;
+alter table pesanan_po add column if not exists cod_lunas boolean not null default false;
+alter table pesanan_po add column if not exists cod_lunas_at timestamptz;
+
+-- ################ supabase/09-refund-dokumen.sql ################
+-- ===== TAHAP K: pencatatan proses & dokumen refund DP saat kuota PO tidak terpenuhi =====
+alter table pesanan_po add column if not exists refund_lunas boolean not null default false;
+alter table pesanan_po add column if not exists refund_at timestamptz;
+alter table pesanan_po add column if not exists refund_catatan text not null default '';
+
+-- ################ supabase/10-kode-konfirmasi-lunas.sql ################
+-- ===== TAHAP L: kode konfirmasi barcode surat jalan & metode pelunasan COD =====
+alter table pesanan_po add column if not exists kode_konfirmasi text;
+alter table pesanan_po add column if not exists metode_lunas text;
+
+-- ################ supabase/11-batas-po.sql ################
+-- ===== TAHAP M: batas tanggal & waktu PO pada tabel produk =====
+alter table produk add column if not exists batas_po timestamptz;

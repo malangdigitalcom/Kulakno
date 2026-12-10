@@ -56,6 +56,12 @@ export default function ProdukForm({ awal, kategori }) {
         </Field>
       </div>
       <Field label="Supplier" error={e.supplier}><input name="supplier" defaultValue={v.supplier} className={input} /></Field>
+      <Field label="Batas tanggal &amp; waktu PO (WIB, opsional)" error={e.batas_po}>
+        <input type="datetime-local" name="batas_po" defaultValue={v.batas_po ?? ""} className={input} />
+        <p className="mt-1 text-xs text-gray-500">
+          Kosongkan jika tanpa batas waktu. Jika batas waktu lewat dan slot masih tersisa, pesanan otomatis masuk alur refund DP.
+        </p>
+      </Field>
       <Field label="Foto utama (JPG/PNG/WebP, maks 2 MB)" error={e.foto}><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" className={input} /></Field>
       <Field label="Foto tambahan (maks 4, galeri)" error={e.foto_tambahan}><input type="file" name="foto_tambahan" multiple accept="image/jpeg,image/png,image/webp" className={input} /></Field>
       <Field label="…atau URL foto utama (opsional)" error={e.foto_url}><input name="foto_url" defaultValue={v.foto_url ?? ""} placeholder="https://..." className={input} /></Field>

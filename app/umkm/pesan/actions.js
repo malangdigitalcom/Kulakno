@@ -18,6 +18,7 @@ export async function buatPesanan(_p, fd) {
   if (!(await batasi(`po:${akun.id}`, 10, 10 * 60_000))) return { error: "Terlalu banyak pesanan dalam waktu singkat." };
   const p = await getProduk(produkId);
   if (!p) return { error: "Produk tidak ditemukan atau sudah tidak aktif." };
+  if (p.batas_po && new Date(p.batas_po) <= new Date()) return { error: "Batas waktu PO produk ini sudah berakhir." };
   if (p.sisa_slot <= 0) return { error: "Slot sudah penuh." };
   if (jumlah > p.sisa_slot) return { error: `Jumlah melebihi sisa slot (${p.sisa_slot}).` };
 

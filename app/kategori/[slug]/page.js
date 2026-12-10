@@ -19,13 +19,44 @@ export default async function HalamanKategori({ params, searchParams }) {
   if (!k) notFound();
   const sp = await searchParams;
   const s = (x) => (typeof sp[x] === "string" ? sp[x] : "");
-  const hasil = await getProdukList({ kategori: k.slug, q: s("q"), urut: s("urut"), page: s("halaman") });
+  const q = s("q");
+  const urut = s("urut");
+  const po = s("po");
+  const label = s("label");
+  const idsStr = s("ids");
+  const ids = label === "favorit" ? (idsStr ? idsStr.split(",") : []) : null;
+
+  const hasil = await getProdukList({
+    kategori: k.slug,
+    q,
+    urut,
+    po,
+    label,
+    ids,
+    page: s("halaman"),
+  });
+
   return (
-    <section>
-      <h1 className="mb-4 text-2xl font-bold">Kategori: {k.nama}</h1>
-      <FilterBar kategori={[]} q={s("q")} urut={s("urut")} aksi={`/kategori/${k.slug}`} sembunyiKategori />
-      <GridProduk items={hasil.items} kosong="Belum ada produk aktif di kategori ini." />
-      <Pagination page={hasil.page} totalHalaman={hasil.totalHalaman} basePath={`/kategori/${k.slug}`} params={{ q: s("q"), urut: s("urut") }} />
+    <section className="space-y-4">
+      <h1 className="text-2xl font-bold">Kategori: {k.nama}</h1>
+      <FilterBar
+        kategori={[]}
+        q={q}
+        urut={urut}
+        po={po}
+        label={label}
+        total={hasil.total}
+        tampilCount={hasil.items.length}
+        aksi={`/kategori/${k.slug}`}
+        sembunyiKategori
+      />
+      <GridProduk items={hasil.items} kosong="Belum ada produk aktif yang cocok di kategori ini." />
+      <Pagination
+        page={hasil.page}
+        totalHalaman={hasil.totalHalaman}
+        basePath={`/kategori/${k.slug}`}
+        params={{ q, urut, po, label, ...(label === "favorit" ? { ids: idsStr } : {}) }}
+      />
     </section>
   );
 }
