@@ -598,3 +598,114 @@ Error: ... (tanpa kunci rahasia)
 Cari akar masalahnya dulu, jelaskan singkat, perbaiki seminimal mungkin.
 Jangan melonggarkan aturan keamanan. Lalu jalankan cek-keamanan, lint, dan build.
 ```
+
+---
+
+## Pembaruan Lanjutan (Desember 2026) [SENDIRI]
+
+Catatan pembaruan tata letak, alur operasional PO, verifikasi barcode, dan katalog mobile-friendly. Semua tetap mengikuti palet warna/tema di `DESIGN.md` dan aturan keamanan di `AGENTS.md`.
+
+### UPD-01 Redesign tata letak & menu `/app/admin` (desktop & mobile) [SENDIRI]
+
+**Prompt:**
+
+```text
+Baca AGENTS.md dan DESIGN.md. Redesign dashboard /app/admin tanpa mengganti tema dan warna style; fokus pada tata letak dan menu agar user friendly dan mobile friendly (375 px tanpa geser samping). Setelah selesai jalankan node scripts/cek-keamanan.mjs, npm run lint, dan npm run build.
+```
+
+**Hasil:**
+- Menambahkan ikon garis ke `components/Ikon.jsx` (`menu`, `tambah`, `unduh`, `unggah`, `tag`, `gambar`, `pengaturan`, `riwayat`, `keluar`, `kiri`, `kanan`, `atas`, `bawah`, `kunci`, `toko`).
+- Mengelompokkan menu admin di `lib/admin-menu.js` (`GRUP_MENU`) dan membangun `app/admin/(panel)/AdminShell.jsx` + `app/admin/(panel)/layout.js` (tetap memakai `requireAdmin()`): sidebar sticky di desktop (`lg:`), tombol menu + drawer + pintasan pill horizontal di mobile, serta header admin ringkas dengan tombol `Lihat Toko` di `components/Header.jsx`.
+- Merapikan `app/admin/(panel)/page.js` (4 kartu KPI `font-mono tabular-nums`, wawasan kategori & produk paling diminati, kartu produk untuk mobile dan tabel untuk desktop) beserta seluruh subhalaman admin (`pesanan`, `produk`, `kategori`, `ulasan`, `banner`, `impor`, `pengaturan`, `akun`, `log`, `password`, `login`).
+- `node scripts/cek-keamanan.mjs` dan `npm run lint` lolos (0 error).
+
+**Perbaikan:** Saat `npm run build` pertama kali di lingkungan offline, pengambilan `next/font/google` di `app/layout.js` gagal karena tidak ada koneksi ke `fonts.googleapis.com`; build kembali lolos normal saat jaringan tersedia.
+
+### UPD-02 Redesign dashboard `/app/umkm`, navigasi mobile, & tombol kembali [SENDIRI]
+
+**Prompt:**
+
+```text
+Baca AGENTS.md dan DESIGN.md. Redesign dashboard /app/umkm tanpa mengganti tema dan warna style; fokus pada tata letak dan menu agar user friendly dan mobile friendly. Hamburger menu hanya tampil di mobile, dan saat UMKM login ada tombol kembali ke Dashboard UMKM di /katalog, /keranjang, dan /favorit (tanpa pill Keranjang ganda di navigasi UMKM). Setelah selesai jalankan node scripts/cek-keamanan.mjs, npm run lint, dan npm run build.
+```
+
+**Hasil:**
+- Menyelaraskan `app/umkm/page.js` ke gaya `DESIGN.md` (`rounded-xl border border-gray-200 bg-white`, `bg-emerald-600`, tanpa `zinc-*` atau bayangan) serta memisahkan daftar pesanan interaktif ke `app/umkm/PesananList.jsx` (filter status, pencarian produk/invoice, tombol aksi terpisah dari `<summary>`).
+- Membuat `app/umkm/UmkmNav.jsx` (`Dashboard & PO`, `Katalog`, `Favorit`; pill `Keranjang` dihapus karena sudah tersedia di header atas) dan merapikan halaman `pesan`, `bayar/[id]`, `bill/[id]`, `login`, dan `daftar`.
+- Memperbarui `components/Header.jsx` (hamburger menu khusus `lg:hidden`, bar desktop bersih saat UMKM login) serta menambahkan tombol `Kembali ke Dashboard UMKM` + `UmkmNav` di `app/katalog/page.js`, `app/keranjang/page.js`, dan `app/favorit/page.js`.
+- `node scripts/cek-keamanan.mjs`, `npm run lint`, dan `npm run build` lolos.
+
+**Perbaikan:** Awalnya tombol hamburger juga muncul di desktop saat UMKM login dan pill `Keranjang` ikut tampil di `UmkmNav.jsx`; diperbaiki agar hamburger hanya di mobile (`lg:hidden`) dan pill `Keranjang` dihapus dari `UmkmNav.jsx`.
+
+### UPD-03 Alamat usaha & tag Google Maps otomatis tanpa API + Daftar UMKM admin [SENDIRI]
+
+**Prompt:**
+
+```text
+Tambahkan informasi alamat usaha dan tag lokasi Google Maps pada data UMKM (daftar dan dashboard /umkm) secara otomatis dari alamat tanpa API key eksternal maupun salin link manual, tetap mobile friendly, serta tambahkan menu Daftar UMKM di panel admin (/admin/umkm). Jangan menjalankan SQL langsung. Setelah selesai jalankan node scripts/cek-keamanan.mjs, npm run lint, dan npm run build.
+```
+
+**Hasil:**
+- Menambahkan migrasi `supabase/06-alamat-umkm.sql` (kolom `alamat` dan `maps_url` pada `umkm_akun`) serta `buatGoogleMapsUrlDariAlamat`, `validasiGoogleMapsUrl`, dan `validasiAlamatUmkm` di `lib/validasi.js` (otomatis membentuk tautan `https://www.google.com/maps/search/?api=1&query=...` dari alamat, plus lipatan opsional untuk koordinat/tautan Google Maps manual).
+- Memperbarui `getUmkm()` di `lib/auth.js` (dengan fallback `42703`), `daftarUmkm` dan `simpanAlamatUmkm` di `app/umkm/actions.js`, `app/umkm/daftar/FormDaftar.jsx`, serta menambahkan `app/umkm/AlamatUmkmCard.jsx` (ringkas di mobile secara bawaan, form edit terbuka saat diklik).
+- Menambahkan menu `Daftar UMKM` di `lib/admin-menu.js` dan halaman `app/admin/(panel)/umkm/page.js` (kartu mobile + tabel desktop, pencarian, alamat, tautan Google Maps, dan jumlah PO sukses).
+- `node scripts/cek-keamanan.mjs`, `npm run lint`, dan `npm run build` lolos.
+
+**Perbaikan:** Saat form alamat terbuka secara bawaan di kartu profil `/umkm`, tampilan mobile menjadi terlalu tinggi; `AlamatUmkmCard.jsx` diubah menjadi ringkas (1 baris + tombol `Lengkapi Alamat` / `Ubah Alamat`) sebelum diklik.
+
+### UPD-04 SOP pengiriman, Surat Jalan & Bon Sisa berbarcode, Scan Area UMKM, & Dokumen Refund [SENDIRI]
+
+**Prompt:**
+
+```text
+Buat SOP pengiriman dan pelunasan COD anti-fraud:
+1. Admin mengubah status pengiriman PO di /admin/pesanan hingga "Dikirim"; setelah "Dikirim", status di admin terkunci menunggu konfirmasi & pelunasan UMKM (admin tidak bisa ubah manual ke selesai/lunas).
+2. Surat Jalan & Bon Sisa COD (/admin/pesanan/[id]/surat-jalan) hanya bisa dicetak ketika status sudah "Dikirim" (dan bukan kuota gagal), memuat QR Code dan Barcode Code 128 sesuai akun UMKM.
+3. Di /umkm, klik "Terima & Lunasi COD" membuka Scan Area (/umkm/konfirmasi/[id]) untuk scan QR/foto barcode (jsqr + BarcodeDetector); hanya jika cocok dengan akun UMKM dan pesanan di server baru terbuka simulasi pelunasan COD, lalu status admin dan UMKM otomatis menjadi "Selesai".
+4. SOP kunci ganti alamat UMKM saat ada pesanan berstatus "Dikirim".
+5. Jika kuota PO tidak terpenuhi sampai batas waktu, sediakan alur dan dokumen cetak Refund DP 100% di admin (/admin/pesanan/[id]/refund) dan UMKM (/umkm/refund/[id]).
+Setelah selesai jalankan node scripts/cek-keamanan.mjs, npm audit --omit=dev, npm run lint, dan npm run build.
+```
+
+**Hasil:**
+- Menambahkan migrasi bertahap `supabase/07-status-kirim.sql`, `supabase/08-surat-jalan-lunas.sql`, `supabase/09-refund-dokumen.sql`, dan `supabase/10-kode-konfirmasi-lunas.sql` (serta menggabungkannya ke `supabase/schema.sql`).
+- Menambahkan `lib/qrcode.js` (QR Code ISO/IEC 18004 Byte mode ECC M dan Code 128B tanpa dependensi eksternal), `components/QrBarcode.jsx`, serta `jsqr@1.4.0` (`npm audit --omit=dev`: 0 vulnerabilities) untuk Scan Area kamera/upload/tempel gambar di browser.
+- Memperketat `app/admin/(panel)/pesanan/page.js` (tabel dirapikan jadi 4 kolom agar tidak terpotong + filter `Perlu Refund`), `actions.js`, `StatusKirimForm.jsx`, `RefundAdminForm.jsx`, `[id]/surat-jalan/page.js`, dan `[id]/refund/page.js`.
+- Menambahkan `verifikasiBarcodePesanan` dan `lunasiDanTerimaPesanan` di `app/umkm/actions.js`, `app/umkm/konfirmasi/[id]/page.js`, `FormKonfirmasiCod.jsx`, `app/umkm/refund/[id]/page.js`, SOP kunci alamat di `AlamatUmkmCard.jsx`, serta sinkronisasi tahap `Selesai` di `app/umkm/page.js` dan `PesananList.jsx`.
+- Uji round-trip `lib/qrcode.js` + `jsqr`, `node scripts/cek-keamanan.mjs`, `npm run lint`, dan `npm run build` lolos.
+
+**Perbaikan:**
+- Tabel `/admin/pesanan` sebelumnya 9 kolom sehingga terpotong ke kanan; dirapikan menjadi 4 kolom.
+- Penguncian `fmt` BCH bit order di `lib/qrcode.js` sempat terbalik saat diuji round-trip dengan `jsqr`; urutan bit vertikal dan horizontal diperbaiki hingga terbaca 100% di semua ukuran versi.
+- Penambahan fallback pembacaan dan `force-dynamic` agar status antara `/admin/pesanan` dan `/umkm` tetap sinkron.
+
+### UPD-05 Batas tanggal & waktu PO (`batas_po`) di form produk admin [SENDIRI]
+
+**Prompt:**
+
+```text
+Tambahkan kolom input batas tanggal & waktu PO (WIB, opsional) di form tambah/ubah produk admin (ProdukForm.jsx) dan validasi server (lib/validasi.js), tampilkan di daftar produk admin, serta tolak pemesanan slot bila batas PO sudah lewat. Sertakan SQL cadangan jika kolom batas_po belum ada. Setelah selesai jalankan node scripts/cek-keamanan.mjs, npm run lint, dan npm run build.
+```
+
+**Hasil:**
+- Menambahkan `batas_po` (`datetime-local`) di `app/admin/(panel)/produk/ProdukForm.jsx`, `baru/page.js`, dan `ubah/page.js` (konversi ke WIB `Asia/Jakarta` via `toWibInput`).
+- Menambahkan validasi `batas_po` dengan offset WIB (`+07:00`) di `lib/validasi.js`, menampilkan batas PO di `app/admin/(panel)/page.js`, menolak pemesanan lewat batas di `app/umkm/pesan/page.js` & `actions.js`, dan menambahkan `supabase/11-batas-po.sql`.
+- `node scripts/cek-keamanan.mjs`, `npm run lint`, dan `npm run build` lolos.
+
+**Perbaikan:** —
+
+### UPD-06 Katalog mobile-friendly dengan filter & urutan variatif [SENDIRI]
+
+**Prompt:**
+
+```text
+Buat halaman /katalog (dan /kategori/[slug]) lebih mobile friendly dan user friendly dengan filter lebih variatif: lama masa PO, Baru, Favorit, Terlaris, Hemat Grosir, serta urutan terbaru/terlaris/masa PO terlama/PO paling cepat/termurah/termahal. Ikuti DESIGN.md. Setelah selesai jalankan node scripts/cek-keamanan.mjs, npm run lint, dan npm run build.
+```
+
+**Hasil:**
+- Memperbarui `getProdukList` di `lib/data.js` untuk mendukung filter `po` (`buka`, `segera`, `minggu`, `panjang`, `tutup`), `label` (`baru`, `terlaris`, `hemat`), `ids` (dari daftar favorit `AppState`), serta urutan `terlaris`, `po_terlama`, dan `po_segera`.
+- Merancang ulang `components/FilterBar.jsx` dengan strip chip cepat horizontal, filter lanjutan yang dapat dilipat di mobile, navigasi otomatis saat filter berubah, ringkasan jumlah produk, dan tombol reset.
+- Merapikan tata letak `components/ProdukCard.jsx`, `components/GridProduk.jsx`, `components/Pagination.jsx`, `app/katalog/page.js`, dan `app/kategori/[slug]/page.js` untuk layar 375 px.
+- `node scripts/cek-keamanan.mjs`, `npm run lint`, dan `npm run build` lolos.
+
+**Perbaikan:** —
